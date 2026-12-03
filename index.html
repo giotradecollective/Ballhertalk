@@ -1391,7 +1391,6 @@ const episodes = [
 ];
 
 const events = [
-  {tag:"", title:"Colombe vs Orlando Pirates FC Watch Party", loc:"Protea Hotel Midrand (Watch Party Area)<br>14th Street, Noordwyk Ext 20, Midrand, 1685, South Africa", month:"DEC", day:"20", year:"2026", time:"18:00", price:"General Admission", ticketed:true},
   {tag:"", title:"Simba SC vs Orlando Pirates FC Watch Party", loc:"Protea Hotel Midrand (Watch Party Area)<br>14th Street, Noordwyk Ext 20, Midrand, 1685, South Africa", month:"NOV", day:"29", year:"2026", time:"15:00", price:"General Admission", past:true},
   {tag:"Watch Party", title:"Derby Day Watch Party & Trivia Night", loc:"Field & Co Sports Bar", month:"OCT", day:"04", time:"3:00 PM", price:"R50 door"},
   {tag:"Meetup", title:"BallHerTalk x Local Women's League Meetup", loc:"City Sports Complex", month:"OCT", day:"22", time:"11:00 AM", price:"Free entry"},
@@ -1466,8 +1465,8 @@ const MONTHS={JAN:'January',FEB:'February',MAR:'March',APR:'April',MAY:'May',JUN
 const eventsTrack = document.getElementById('eventsTrack');
 events.forEach((ev,i)=>{
   eventsTrack.appendChild(el(`
-    <article class="ticket${i>0?(ev.past?' ticket-past':' ticket-soon'):''}">
-      ${i>0?`<span class="soon-ticket">${ev.past?'Past event':'Coming soon'}</span>`:''}
+    <article class="ticket${ev.ticketed?'':(ev.past?' ticket-past':' ticket-soon')}">
+      ${ev.ticketed?'':`<span class="soon-ticket">${ev.past?'Past event':'Coming soon'}</span>`}
       <div class="ticket-main">
         ${ev.tag?`<span class="ticket-tag">${ev.tag}</span>`:''}
         <h3>${ev.title}</h3>
@@ -1673,6 +1672,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script>
 // ======================= TICKETS: free watch-party tickets =======================
 (function(){
+  if(!document.getElementById('tkBuy')) return;   // no ticketed event on the page: sales code stays off
   // ---- 1) Fill these in once the new Supabase project is connected -------------
   var CONFIG = {
     SUPABASE_URL: 'https://betoucohxzgsibocoqnb.supabase.co',   // e.g. 'https://xxxxxxxx.supabase.co'
