@@ -1104,6 +1104,11 @@ section[id]{scroll-margin-top:0 !important;}
 .tk-submit:hover{background:var(--rose-dark);}
 .tk-submit:disabled{opacity:.65;cursor:wait;}
 .tk-note{margin:12px 0 0;text-align:center;font-size:12.5px;color:var(--ink-soft);}
+.tk-rules{margin:0 0 20px;padding:14px 16px;border-radius:14px;background:rgba(214,86,123,.09);border-left:4px solid var(--rose);font-size:13.5px;line-height:1.5;color:var(--ink);}
+.tk-rules strong{display:block;margin-bottom:4px;font-weight:700;color:var(--rose-dark);}
+.tk-rules p{margin:0 0 6px;}
+.tk-rules p:last-child{margin-bottom:0;}
+.tk-bring{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:rgba(24,20,15,.05);text-align:center;font-size:13.5px;font-weight:600;color:var(--ink);}
 .tk-consent{display:flex;gap:10px;align-items:flex-start;margin:4px 0 12px;font-size:13px;line-height:1.45;color:var(--ink);cursor:pointer;}
 .tk-consent input{margin-top:2px;width:18px;height:18px;flex:none;accent-color:var(--rose);cursor:pointer;}
 .pv-link{background:none;border:0;padding:0;font:inherit;color:var(--rose);text-decoration:underline;cursor:pointer;}
@@ -1773,6 +1778,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<p class="tk-kicker">Free entry</p>'+
         '<h3 class="tk-title" id="tkTitle">Get your ticket</h3>'+
         '<p class="tk-sub">'+EVENT.title+'<br>'+EVENT.date+' &middot; '+EVENT.time+'</p>'+
+        '<div class="tk-rules" role="note"><strong>One ticket per person</strong><p>One ticket per email address. Each person must register with their own email address, name and surname.</p><p>If you are getting a ticket for someone else, please use <b>their</b> name, surname and email address, not your own.</p></div>'+
         '<form id="tkForm" novalidate>'+
           '<div class="tk-row">'+
             '<label class="tk-field"><span>Name</span><input id="tkName" type="text" autocomplete="given-name" maxlength="40" required></label>'+
@@ -1782,7 +1788,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           '<label class="tk-consent"><input type="checkbox" id="tkConsent"><span>I agree to the <button type="button" class="pv-link" data-privacy>Privacy Policy</button> and consent to BallHerTalk using my details to issue my ticket.</span></label>'+
           '<div class="tk-err" id="tkErr" role="alert"></div>'+
           '<button type="submit" class="tk-submit" id="tkSubmit">Complete checkout</button>'+
-          '<p class="tk-note">One ticket per email address. Your ticket appears on screen straight away, ready to save.</p>'+
+          '<p class="tk-bring">Please remember to bring your ticket with you on the day. Save it to your phone or print it.</p>'+
+          '<p class="tk-note">Your ticket appears on screen straight away, ready to save.</p>'+
         '</form>'+
       '</div>'+
       '<div id="tkDoneView" class="tk-done" hidden>'+
@@ -1790,8 +1797,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<h3 class="tk-title" id="tkThanks">Thank you!</h3>'+
         '<p><strong id="tkStatus">Your ticket is ready.</strong></p>'+
         '<p>We can\u2019t wait to see you at the watch party on '+EVENT.date+' at '+EVENT.time+'. Bring your energy, your football friends and your loudest cheer. See you there!</p>'+
+        '<p class="tk-bring">Please save your ticket now and bring it with you on the day. You will need to show it at the door.</p>'+
         '<img class="tk-preview" id="tkPreview" alt="Your BallHerTalk watch party ticket">'+
-        '<div class="tk-actions"><button type="button" class="tk-dl" id="tkAgain">Download ticket again</button><button type="button" class="tk-close" id="tkDone">Close</button></div>'+
+        '<div class="tk-actions"><button type="button" class="tk-dl" id="tkAgain">Save ticket</button><button type="button" class="tk-close" id="tkDone">Close</button></div>'+
         '<div class="tk-hint" id="tkHint"></div>'+
       '</div>'+
     '</div>';
@@ -1866,7 +1874,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(SOFT){
       h.innerHTML='<strong>How to keep your ticket</strong><ol><li>Tap <b>Save ticket</b> below, then choose <b>Save Image</b>.</li><li>Or press and hold the ticket picture above and tap <b>Add to Photos</b>.</li></ol><p class="tk-hint-foot">A screenshot works too. Show your ticket at the door.</p>';
     } else {
-      h.innerHTML='<strong>Your ticket</strong><p class="tk-hint-foot" style="margin-top:0;color:var(--ink)">It was saved to your Downloads folder. Can\u2019t find it? Tap <b>Download ticket again</b>, or take a screenshot. Show your ticket at the door.</p>';
+      h.innerHTML='<strong>How to keep your ticket</strong><p class="tk-hint-foot" style="margin-top:0;color:var(--ink)">Press <b>Save ticket</b> below to download it to your device. A screenshot works too. Show your ticket at the door.</p>';
     }
   }
   function showTicket(name,surname,code,fresh){
@@ -1876,10 +1884,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $('tkThanks').textContent=(fresh?'Thank you, ':'Welcome back, ')+name+'!';
       $('tkPreview').style.display=''; $('tkPreview').src=URL.createObjectURL(blob);
       $('tkFormView').hidden=true; $('tkDoneView').hidden=false;
-      $('tkStatus').textContent = SOFT ? 'Your ticket is ready. Tap Save ticket to keep it on your phone.' : (fresh?'Your ticket has been downloaded to your device.':'Your ticket is ready.');
-      $('tkAgain').textContent = SOFT ? 'Save ticket' : 'Download ticket again';
+      $('tkStatus').textContent = SOFT ? 'Your ticket is ready. Tap Save ticket to keep it on your phone.' : 'Your ticket is ready. Press Save ticket below to download it.';
+      $('tkAgain').textContent = 'Save ticket';
       setHint();
-      if(!SOFT) download();
     }).catch(function(){
       // booking exists but the picture failed: never dead-end the person
       $('tkThanks').textContent='Your ticket is booked, '+name+'!';
