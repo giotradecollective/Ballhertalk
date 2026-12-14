@@ -1104,11 +1104,6 @@ section[id]{scroll-margin-top:0 !important;}
 .tk-submit:hover{background:var(--rose-dark);}
 .tk-submit:disabled{opacity:.65;cursor:wait;}
 .tk-note{margin:12px 0 0;text-align:center;font-size:12.5px;color:var(--ink-soft);}
-.tk-rules{margin:0 0 20px;padding:14px 16px;border-radius:14px;background:rgba(214,86,123,.09);border-left:4px solid var(--rose);font-size:13.5px;line-height:1.5;color:var(--ink);}
-.tk-rules strong{display:block;margin-bottom:4px;font-weight:700;color:var(--rose-dark);}
-.tk-rules p{margin:0 0 6px;}
-.tk-rules p:last-child{margin-bottom:0;}
-.tk-bring{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:rgba(24,20,15,.05);text-align:center;font-size:13.5px;font-weight:600;color:var(--ink);}
 .tk-consent{display:flex;gap:10px;align-items:flex-start;margin:4px 0 12px;font-size:13px;line-height:1.45;color:var(--ink);cursor:pointer;}
 .tk-consent input{margin-top:2px;width:18px;height:18px;flex:none;accent-color:var(--rose);cursor:pointer;}
 .pv-link{background:none;border:0;padding:0;font:inherit;color:var(--rose);text-decoration:underline;cursor:pointer;}
@@ -1391,6 +1386,7 @@ const episodes = [
 ];
 
 const events = [
+  {tag:"", title:"Colombe vs Orlando Pirates FC Watch Party", loc:"Protea Hotel Midrand (Watch Party Area)<br>14th Street, Noordwyk Ext 20, Midrand, 1685, South Africa", month:"DEC", day:"20", year:"2026", time:"18:00", price:"General Admission", ticketed:true},
   {tag:"", title:"Simba SC vs Orlando Pirates FC Watch Party", loc:"Protea Hotel Midrand (Watch Party Area)<br>14th Street, Noordwyk Ext 20, Midrand, 1685, South Africa", month:"NOV", day:"29", year:"2026", time:"15:00", price:"General Admission", past:true},
   {tag:"Watch Party", title:"Derby Day Watch Party & Trivia Night", loc:"Field & Co Sports Bar", month:"OCT", day:"04", time:"3:00 PM", price:"R50 door"},
   {tag:"Meetup", title:"BallHerTalk x Local Women's League Meetup", loc:"City Sports Complex", month:"OCT", day:"22", time:"11:00 AM", price:"Free entry"},
@@ -1465,8 +1461,8 @@ const MONTHS={JAN:'January',FEB:'February',MAR:'March',APR:'April',MAY:'May',JUN
 const eventsTrack = document.getElementById('eventsTrack');
 events.forEach((ev,i)=>{
   eventsTrack.appendChild(el(`
-    <article class="ticket${ev.ticketed?'':(ev.past?' ticket-past':' ticket-soon')}">
-      ${ev.ticketed?'':`<span class="soon-ticket">${ev.past?'Past event':'Coming soon'}</span>`}
+    <article class="ticket${i>0?(ev.past?' ticket-past':' ticket-soon'):''}">
+      ${i>0?`<span class="soon-ticket">${ev.past?'Past event':'Coming soon'}</span>`:''}
       <div class="ticket-main">
         ${ev.tag?`<span class="ticket-tag">${ev.tag}</span>`:''}
         <h3>${ev.title}</h3>
@@ -1672,14 +1668,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script>
 // ======================= TICKETS: free watch-party tickets =======================
 (function(){
-  if(!document.getElementById('tkBuy')) return;   // no ticketed event on the page: sales code stays off
   // ---- 1) Fill these in once the new Supabase project is connected -------------
   var CONFIG = {
     SUPABASE_URL: 'https://betoucohxzgsibocoqnb.supabase.co',   // e.g. 'https://xxxxxxxx.supabase.co'
     SUPABASE_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJldG91Y29oeHpnc2lib2NvcW5iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1MTM3MTAsImV4cCI6MjExMDA4OTcxMH0.5bkS73wQTbJDdBXGDM_s5y-8cGZKTwNQQdQDV-XuK2c',   // the project's publishable (anon) key. Safe to put on the page
     EVENT_SLUG:   'colombe-vs-pirates-2026-12-20',
-    CAPACITY:     250,
-    OPENS_AT:     '2026-11-01T00:00:00+02:00'   // sales are open
+    CAPACITY:     350,
+    OPENS_AT:     '2026-12-15T10:00:00+02:00'   // sales open: Tue 15 Dec 2026, 10:00 SAST (GMT+2)
   };
   var EVENT = {
     title:'Colombe vs Orlando Pirates FC Watch Party', titleLines:['Colombe vs Orlando Pirates FC','Watch Party'],
@@ -1698,6 +1693,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var skew = 0;                                   // server time minus device time (corrects a wrong phone clock)
   function nowMs(){ return Date.now()+skew; }
   function isOpen(){ return nowMs()>=OPENS_AT; }
+  function openTxt(){
+    function f(o){ o.timeZone='Africa/Johannesburg'; return new Intl.DateTimeFormat('en-GB',o).format(new Date(OPENS_AT)); }
+    var t=f({hour:'2-digit',minute:'2-digit',hour12:false});
+    return {long:f({weekday:'long',day:'numeric',month:'long',year:'numeric'})+' at '+t, short:f({day:'numeric',month:'short'})+', '+t};
+  }
 
   var buyBtn = document.getElementById('tkBuy');
   var availText = document.getElementById('tkAvailText');
@@ -1736,9 +1736,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     cd.innerHTML = box(d,'Days')+box(pad(h),'Hours')+box(pad(m),'Mins')+box(pad(s%60),'Secs');
   }
   function renderLocked(){
-    availText.textContent='Ticket sales are not open yet.'; availText.className='tk-avail-text';
+    availText.textContent='Ticket sales open '+openTxt().long+' (SAST). Limited tickets available.'; availText.className='tk-avail-text';
     bar.parentNode.style.display='none';
-    buyBtn.disabled=true; buyBtn.textContent='Opens soon';
+    buyBtn.disabled=true; buyBtn.textContent='Opens '+openTxt().short;
     cd.hidden=false; tickCountdown();
     if(!cdTimer) cdTimer=setInterval(tickCountdown,1000);
   }
@@ -1778,7 +1778,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<p class="tk-kicker">Free entry</p>'+
         '<h3 class="tk-title" id="tkTitle">Get your ticket</h3>'+
         '<p class="tk-sub">'+EVENT.title+'<br>'+EVENT.date+' &middot; '+EVENT.time+'</p>'+
-        '<div class="tk-rules" role="note"><strong>One ticket per person</strong><p>One ticket per email address. Each person must register with their own email address, name and surname.</p><p>If you are getting a ticket for someone else, please use <b>their</b> name, surname and email address, not your own.</p></div>'+
         '<form id="tkForm" novalidate>'+
           '<div class="tk-row">'+
             '<label class="tk-field"><span>Name</span><input id="tkName" type="text" autocomplete="given-name" maxlength="40" required></label>'+
@@ -1788,8 +1787,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           '<label class="tk-consent"><input type="checkbox" id="tkConsent"><span>I agree to the <button type="button" class="pv-link" data-privacy>Privacy Policy</button> and consent to BallHerTalk using my details to issue my ticket.</span></label>'+
           '<div class="tk-err" id="tkErr" role="alert"></div>'+
           '<button type="submit" class="tk-submit" id="tkSubmit">Complete checkout</button>'+
-          '<p class="tk-bring">Please remember to bring your ticket with you on the day. Save it to your phone or print it.</p>'+
-          '<p class="tk-note">Your ticket appears on screen straight away, ready to save.</p>'+
+          '<p class="tk-note">One ticket per email address. Your ticket appears on screen straight away, ready to save.</p>'+
         '</form>'+
       '</div>'+
       '<div id="tkDoneView" class="tk-done" hidden>'+
@@ -1797,9 +1795,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<h3 class="tk-title" id="tkThanks">Thank you!</h3>'+
         '<p><strong id="tkStatus">Your ticket is ready.</strong></p>'+
         '<p>We can\u2019t wait to see you at the watch party on '+EVENT.date+' at '+EVENT.time+'. Bring your energy, your football friends and your loudest cheer. See you there!</p>'+
-        '<p class="tk-bring">Please save your ticket now and bring it with you on the day. You will need to show it at the door.</p>'+
         '<img class="tk-preview" id="tkPreview" alt="Your BallHerTalk watch party ticket">'+
-        '<div class="tk-actions"><button type="button" class="tk-dl" id="tkAgain">Save ticket</button><button type="button" class="tk-close" id="tkDone">Close</button></div>'+
+        '<div class="tk-actions"><button type="button" class="tk-dl" id="tkAgain">Download ticket again</button><button type="button" class="tk-close" id="tkDone">Close</button></div>'+
         '<div class="tk-hint" id="tkHint"></div>'+
       '</div>'+
     '</div>';
@@ -1847,7 +1844,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return showTicket(name,surname,res.ticket_code,true);
     }).catch(function(ex){
       var m=String(ex && ex.message || '');
-      if(m.indexOf('not_open')>-1){ err.textContent='Ticket sales are not open yet.'; }
+      if(m.indexOf('not_open')>-1){ err.textContent='Ticket sales open on '+openTxt().long+' (SAST).'; }
       else if(m.indexOf('sold_out')>-1){ remaining=0; renderAvail(); err.textContent='Sorry, all tickets have been taken.'; }
       else if(m.indexOf('already_registered')>-1){
         var kept=unstash(email);
@@ -1874,7 +1871,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(SOFT){
       h.innerHTML='<strong>How to keep your ticket</strong><ol><li>Tap <b>Save ticket</b> below, then choose <b>Save Image</b>.</li><li>Or press and hold the ticket picture above and tap <b>Add to Photos</b>.</li></ol><p class="tk-hint-foot">A screenshot works too. Show your ticket at the door.</p>';
     } else {
-      h.innerHTML='<strong>How to keep your ticket</strong><p class="tk-hint-foot" style="margin-top:0;color:var(--ink)">Press <b>Save ticket</b> below to download it to your device. A screenshot works too. Show your ticket at the door.</p>';
+      h.innerHTML='<strong>Your ticket</strong><p class="tk-hint-foot" style="margin-top:0;color:var(--ink)">It was saved to your Downloads folder. Can\u2019t find it? Tap <b>Download ticket again</b>, or take a screenshot. Show your ticket at the door.</p>';
     }
   }
   function showTicket(name,surname,code,fresh){
@@ -1884,9 +1881,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $('tkThanks').textContent=(fresh?'Thank you, ':'Welcome back, ')+name+'!';
       $('tkPreview').style.display=''; $('tkPreview').src=URL.createObjectURL(blob);
       $('tkFormView').hidden=true; $('tkDoneView').hidden=false;
-      $('tkStatus').textContent = SOFT ? 'Your ticket is ready. Tap Save ticket to keep it on your phone.' : 'Your ticket is ready. Press Save ticket below to download it.';
-      $('tkAgain').textContent = 'Save ticket';
+      $('tkStatus').textContent = SOFT ? 'Your ticket is ready. Tap Save ticket to keep it on your phone.' : (fresh?'Your ticket has been downloaded to your device.':'Your ticket is ready.');
+      $('tkAgain').textContent = SOFT ? 'Save ticket' : 'Download ticket again';
       setHint();
+      if(!SOFT) download();
     }).catch(function(){
       // booking exists but the picture failed: never dead-end the person
       $('tkThanks').textContent='Your ticket is booked, '+name+'!';
