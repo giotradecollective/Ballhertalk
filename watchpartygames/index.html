@@ -167,7 +167,17 @@
     ['sLogin','sLobby','sQuestion','sWait','sFinal'].forEach(function(s){ $(s).classList.toggle('on', s===id); });
   }
   function nowServer(){ return Date.now() + offset; }
-  function vibrate(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+  var hapLabel=null;
+  function iosTap(){ try{
+    if(!hapLabel){ var l=document.createElement('label'); l.setAttribute('aria-hidden','true'); l.style.cssText='position:fixed;left:-99px;top:-99px;opacity:0;pointer-events:none';
+      var i=document.createElement('input'); i.type='checkbox'; i.setAttribute('switch',''); l.appendChild(i); document.body.appendChild(l); hapLabel=l; }
+    hapLabel.click(); }catch(e){} }
+  function vibrate(p){
+    try{ if(navigator.vibrate){ navigator.vibrate(p); return; } }catch(e){}
+    /* iPhone/iPad (no vibrate API): fire rapid haptic taps in the same rhythm */
+    var a=[].concat(p), t=0, k, x;
+    for(k=0;k<a.length;k++){ if(k%2===0){ for(x=0;x<a[k];x+=60){ setTimeout(iosTap,t+x); } } t+=a[k]; }
+  }
   function esc(s){ var d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
 
   /* ---------- login ---------- */
