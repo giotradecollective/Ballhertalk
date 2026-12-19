@@ -56,6 +56,14 @@
   td,th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--g100)}
   td.n,th.n{text-align:right;width:70px}
   .winner-banner{background:var(--ink);color:#fff;border-radius:10px;padding:14px;text-align:center;font-weight:700;font-size:1.15rem;margin-bottom:10px}
+  .lvls{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+  button.lv{flex:1 1 30%;padding:12px 8px;font-size:.95rem;background:#fff;color:var(--ink);line-height:1.25}
+  button.lv small{display:block;font-weight:500;font-size:.72rem;opacity:.75}
+  button.lv.sel{background:var(--ink);color:#fff}
+  button.lv:disabled{opacity:.35}
+  .rnd{border:1px solid var(--g200);border-radius:10px;padding:10px 12px;margin:10px 0;background:var(--off)}
+  .rnd h3{margin:0 0 6px;font-size:1rem;color:var(--ink)}
+  .lvtag{display:inline-block;font-size:.72rem;font-weight:700;border:1px solid var(--ink);border-radius:999px;padding:2px 9px;margin-left:6px;text-transform:uppercase}
   .hidden{display:none}
   .tiny{font-size:.8rem;color:var(--g400)}
 </style>
@@ -97,8 +105,15 @@
       <div id="fastestBox" class="hidden" style="margin-top:12px"><b>Fastest correct:</b> <span id="fastest"></span></div>
     </div>
 
+    <div class="card" id="lvCard">
+      <b id="lvTitle">Choose a level</b>
+      <div class="lvls" id="lvBtns"></div>
+      <p class="tiny" id="lvNote"></p>
+    </div>
+
     <div class="card">
       <button class="big go" id="btnStart" type="button">START QUIZ</button>
+      <button class="big go" id="btnNextRound" type="button" style="margin-top:10px">SET UP NEXT ROUND</button>
       <div class="row" style="margin-top:10px">
         <button class="big" id="btnNext" type="button" style="flex:1 1 200px">NEXT QUESTION</button>
         <button class="big soft" id="btnClose" type="button" style="flex:1 1 200px">CLOSE ANSWERS NOW</button>
@@ -115,6 +130,14 @@
       <p class="tiny" id="winNote"></p>
     </div>
 
+    <div class="card" id="ovCard">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <b>Current standings (running total of all rounds)</b>
+        <button class="soft" id="btnOverall" type="button" style="padding:8px 12px;font-size:.85rem">Hide</button>
+      </div>
+      <div id="ovBody" style="margin-top:12px"><p class="tiny">Loading standings...</p></div>
+    </div>
+
     <div class="card">
       <button class="soft" id="btnReset" type="button">Reset game (clears all answers, back to lobby)</button>
     </div>
@@ -128,7 +151,8 @@
   var URL_='https://betoucohxzgsibocoqnb.supabase.co';
   var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJldG91Y29oeHpnc2lib2NvcW5iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1MTM3MTAsImV4cCI6MjExMDA4OTcxMH0.5bkS73wQTbJDdBXGDM_s5y-8cGZKTwNQQdQDV-XuK2c';
   var $=function(i){return document.getElementById(i);};
-  var pin=null, status=null, offset=0, busy=false, timerH=null;
+  var pin=null, status=null, offset=0, busy=false, timerH=null, selLevel=null, lastPhase=null, ovOpen=true, ovBusy=false, pollN=0;
+  var LV_NAMES={easy:'Easy',medium:'Medium',hard:'Hard'};
 
   function rpc(fn, args){
     return fetch(URL_+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args)})
@@ -141,7 +165,7 @@
     return rpc('wpg_host_status',{p_pin:p}).then(function(s){
       pin=p; try{sessionStorage.setItem('bht_host_pin',p);}catch(e){}
       $('gate').classList.add('hidden'); $('panel').classList.remove('hidden');
-      render(s); setInterval(poll,1000); timerH=setInterval(drawTimer,200);
+      render(s); loadOverall(); setInterval(poll,1000); timerH=setInterval(drawTimer,200);
     }).catch(function(e){ $('gateErr').textContent = /Wrong PIN/i.test(e.message)?'Wrong PIN, try again.':'Could not connect: '+e.message; });
   }
   $('pinBtn').addEventListener('click',function(){ tryPin($('pin').value.trim()); });
@@ -151,15 +175,65 @@
   function poll(){
     if(busy) return; busy=true;
     rpc('wpg_host_status',{p_pin:pin}).then(render).catch(function(){}).then(function(){busy=false;});
+    if(ovOpen && (++pollN%3===0)) loadOverall();
   }
 
-  function act(a, confirmMsg){
+  function act(a, confirmMsg, level){
     if(confirmMsg && !confirm(confirmMsg)) return;
     $('actErr').textContent='';
-    rpc('wpg_host_action',{p_pin:pin,p_action:a}).then(function(){ poll(); })
+    var args={p_pin:pin,p_action:a};
+    if(level) args.p_level=level;
+    rpc('wpg_host_action',args).then(function(){ if(a==='reset') selLevel=null; poll(); if(ovOpen) loadOverall(); })
       .catch(function(e){ $('actErr').textContent=e.message; });
   }
-  $('btnStart').onclick=function(){ act('start'); };
+  $('btnStart').onclick=function(){
+    var n=LV_NAMES[selLevel]||selLevel;
+    act('start', selLevel?('Start the '+n+' round now?'):null, selLevel);
+  };
+  $('btnNextRound').onclick=function(){
+    if(!selLevel){ $('actErr').textContent='Pick a level for the next round first.'; return; }
+    act('next_round', null, selLevel);
+  };
+  $('btnOverall').onclick=function(){
+    if(ovOpen){ ovOpen=false; $('ovBody').classList.add('hidden'); $('btnOverall').textContent='Show'; return; }
+    ovOpen=true; $('btnOverall').textContent='Hide'; loadOverall();
+  };
+  function loadOverall(){
+    if(ovBusy) return; ovBusy=true;
+    $('ovBody').classList.remove('hidden');
+    rpc('wpg_host_overall',{p_pin:pin}).then(drawOverall).catch(function(e){
+      $('ovBody').innerHTML='<p class="err">'+esc(e.message)+'</p>';
+    }).then(function(){ ovBusy=false; });
+  }
+  function drawOverall(o){
+    var h='', rounds=o.rounds||[], overall=o.overall||[], order=[];
+    rounds.forEach(function(r){ order.push(r.level); });
+        if(!overall.length) h+='<p class="tiny">Standings appear after the first answers come in.</p>';
+    else{
+      h+='<table><thead><tr><th>#</th><th>Player</th>';
+      order.forEach(function(l){ h+='<th class="n">'+esc((LV_NAMES[l]||l).charAt(0))+'</th>'; });
+      h+='<th class="n">Total</th></tr></thead><tbody>';
+      overall.forEach(function(p,i){
+        h+='<tr><td>'+(i+1)+'</td><td>'+esc(p.name)+'</td>';
+        order.forEach(function(l){ h+='<td class="n">'+((p.levels&&p.levels[l]!=null)?p.levels[l]:'-')+'</td>'; });
+        h+='<td class="n"><b>'+p.total+'</b></td></tr>';
+      });
+      h+='</tbody></table><p class="tiny">E = Easy, M = Medium, H = Hard. Ranked by running total of correct answers. Updates every few seconds.</p>';
+    }
+    h+='<b style="display:block;margin-top:14px">Round winners so far</b>';
+    if(!rounds.length) h+='<p class="tiny">No rounds have been played yet.</p>';
+    rounds.forEach(function(r){
+      var need=Math.ceil(r.total*0.8);
+      h+='<div class="rnd"><h3>'+esc(LV_NAMES[r.level]||r.level)+' round<span class="lvtag">'+need+'/'+r.total+' to win</span></h3>';
+      if(r.winners && r.winners.length){
+        h+='<table><tbody>';
+        r.winners.forEach(function(w){ h+='<tr><td>'+esc(w.name)+'</td><td class="n"><b>'+w.score+'</b></td></tr>'; });
+        h+='</tbody></table>';
+      } else h+='<p class="tiny" style="margin:0">Nobody reached the winning score.</p>';
+      h+='<p class="tiny" style="margin:6px 0 0">'+r.players+' player'+(r.players===1?'':'s')+' took part</p></div>';
+    });
+    $('ovBody').innerHTML=h;
+  }
   $('btnNext').onclick=function(){ act('next'); };
   $('btnClose').onclick=function(){ act('close'); };
   $('btnEnd').onclick=function(){ act('end','End the quiz now and reveal the winners to everyone?'); };
@@ -172,9 +246,17 @@
     b.textContent = st.phase==='lobby'?'LOBBY - WAITING TO START':(st.phase==='question'?'QUIZ LIVE':'QUIZ ENDED');
     $('sPlayers').textContent=s.players; $('sAnswered').textContent=s.answered; $('sCorrect').textContent=s.correct;
     var live = st.phase==='question';
-    $('qCounter').textContent = live ? ('Question '+(st.q_index+1)+' of '+st.total) : (st.phase==='ended'?'Finished':'10 questions ready');
+    var lvlArr=s.levels||[];
+    if(selLevel===null || (st.phase!==lastPhase && st.phase!=='lobby')) selLevel=st.level;
+    if(st.phase!==lastPhase){
+      if(st.phase==='lobby'||st.phase==='ended'){ var cur=lvlArr.filter(function(l){return l.level===selLevel;})[0]; if(st.phase==='ended'||!cur||cur.played) selLevel=pickUnplayed(lvlArr,st.level); }
+      if(ovOpen) loadOverall();
+      lastPhase=st.phase;
+    }
+    drawLevels(lvlArr, st);
+    $('qCounter').textContent = live ? ((LV_NAMES[st.level]||st.level)+' - Question '+(st.q_index+1)+' of '+st.total) : (st.phase==='ended'?'Round finished':((LV_NAMES[selLevel]||selLevel||'')+' - '+levelTotal(lvlArr,selLevel)+' questions ready'));
     if(live && s.question){
-      $('qLabel').textContent='Question '+(st.q_index+1)+' of '+st.total+' (host view - correct answer highlighted)';
+      $('qLabel').textContent=(LV_NAMES[st.level]||st.level)+' round - Question '+(st.q_index+1)+' of '+st.total+' (host view - correct answer highlighted)';
       $('qText').textContent=s.question.question;
       var h=''; s.question.options.forEach(function(o,i){ h+='<li class="'+(i===s.question.correct?'ok':'')+'">'+esc(o)+'</li>'; });
       $('qOpts').innerHTML=h;
@@ -188,19 +270,27 @@
     }
     var last = live && st.q_index+1>=st.total;
     var qOpen = live && new Date(st.closes_at).getTime() > nowS();
+    var selInfo=lvlArr.filter(function(l){return l.level===selLevel;})[0];
     $('btnStart').classList.toggle('hidden', st.phase!=='lobby');
-    $('btnStart').disabled = s.players<1 && false;
+    $('btnStart').disabled = !selInfo || selInfo.played;
+    $('btnStart').textContent = 'START '+(LV_NAMES[selLevel]||'').toUpperCase()+' ROUND';
+    var anyLeft=lvlArr.some(function(l){return !l.played;});
+    $('btnNextRound').classList.toggle('hidden', st.phase!=='ended');
+    $('btnNextRound').disabled = !selInfo || selInfo.played;
+    $('btnNextRound').textContent = anyLeft ? 'SET UP NEXT ROUND' : 'ALL ROUNDS PLAYED';
+    if(!anyLeft) $('btnNextRound').disabled=true;
+    $('lvCard').classList.toggle('hidden', st.phase==='question');
     $('btnNext').classList.toggle('hidden', !live || last);
     $('btnClose').classList.toggle('hidden', !live);
     $('btnClose').disabled = !qOpen;
     $('btnEnd').classList.toggle('hidden', st.phase==='ended');
     $('btnEnd').disabled = !live;
-    $('btnEnd').textContent = last ? 'END QUIZ & REVEAL WINNERS' : 'END QUIZ EARLY';
+    $('btnEnd').textContent = last ? 'END ROUND & REVEAL WINNERS' : 'END ROUND EARLY';
 
     // winners / leaderboard
     var ended = st.phase==='ended';
     var rows = ended ? s.winners : s.top;
-    $('winTitle').textContent = ended ? ('Winners (at least '+s.threshold+' out of '+st.total+' right)') : 'Live leaderboard (top 10)';
+    $('winTitle').textContent = ended ? ((LV_NAMES[st.level]||st.level)+' round winners (at least '+s.threshold+' out of '+st.total+' right)') : 'This round so far (top 10)';
     var banner=$('winBanner');
     if(ended){ banner.classList.remove('hidden'); banner.textContent = s.winners.length+' WINNER'+(s.winners.length===1?'':'S'); } else banner.classList.add('hidden');
     var t=''; rows.forEach(function(r){ t+='<tr><td>'+esc(r.name)+'</td><td class="n"><b>'+r.score+'</b></td></tr>'; });
@@ -208,6 +298,28 @@
     $('winNote').textContent = ended ? 'These players saw the green WINNER screen on their phones.' : '';
     drawTimer();
   }
+  function pickUnplayed(arr, pref){
+    var order=['easy','medium','hard'], i;
+    for(i=0;i<order.length;i++){ var l=arr.filter(function(x){return x.level===order[i];})[0]; if(l && !l.played) return l.level; }
+    return pref;
+  }
+  function levelTotal(arr, lv){ var l=arr.filter(function(x){return x.level===lv;})[0]; return l?l.total:0; }
+  function drawLevels(arr, st){
+    var order=['easy','medium','hard'], h='';
+    order.forEach(function(k){
+      var l=arr.filter(function(x){return x.level===k;})[0];
+      var dis=!l || l.played, sub = !l ? 'Coming soon' : (l.played ? 'Played' : l.total+' questions');
+      h+='<button type="button" class="lv'+(k===selLevel&&!dis?' sel':'')+'" data-lv="'+k+'"'+(dis?' disabled':'')+'>'+LV_NAMES[k]+'<small>'+sub+'</small></button>';
+    });
+    $('lvBtns').innerHTML=h;
+    $('lvTitle').textContent = st.phase==='ended' ? 'Pick the next round' : 'Choose a level';
+    $('lvNote').textContent = st.phase==='ended' ? 'Press SET UP NEXT ROUND, then START when the room is ready.' : 'Each level can be played once per game. Winners need 80% right in a round.';
+  }
+  $('lvBtns').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('button.lv'):null;
+    if(!b||b.disabled) return;
+    selLevel=b.getAttribute('data-lv'); if(status) render(status);
+  });
   function nowS(){ return Date.now()+offset; }
   function drawTimer(){
     if(!status) return; var st=status.state;
