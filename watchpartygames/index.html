@@ -5,52 +5,74 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fef9f5">
 <title>Watch Party Games | BallHerTalk</title>
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,800&family=Great+Vibes&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#fef9f5; --ink:#141414; --pink:#f08fa8; --pink-soft:#fde3ea; --green:#10b457; --red:#e5303f; --muted:#6b6b6b;
-  }
+  :root{--bg:#fdf9f5;--ink:#141414;--pink:#f08fa8;--pink-deep:#e4608a;--pink-soft:#fde3ea;--green:#10b457;--red:#e5303f;--muted:#6b6b6b;
+    --serif:"Bodoni Moda","Didot","Bodoni 72",Georgia,serif;--script:"Great Vibes","Snell Roundhand","Brush Script MT",cursive;--sans:"Outfit",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%}
-  body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);touch-action:manipulation}
-  .screen{display:none;min-height:100%;flex-direction:column;align-items:center;justify-content:center;padding:20px 18px;text-align:center}
-  .screen.on{display:flex}
-  .logo{width:min(56vw,230px);height:auto;margin-bottom:6px}
-  h1{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:1.7rem;margin:6px 0 4px}
-  p.sub{color:var(--muted);margin:0 0 18px;font-size:1rem;line-height:1.4}
-  form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
-  input{width:100%;font:inherit;font-size:1.05rem;padding:14px 16px;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink)}
+  html,body{margin:0;min-height:100%}
+  body{background:radial-gradient(120% 60% at 0% 0%,#fde3ea 0,transparent 55%),radial-gradient(90% 50% at 100% 100%,#fdeedd 0,transparent 60%),var(--bg);background-attachment:fixed;
+    color:var(--ink);font-family:var(--sans);display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);touch-action:manipulation;overflow-x:hidden}
+  /* logo-style rings */
+  body::before,body::after{content:"";position:fixed;border-radius:50%;pointer-events:none;z-index:0}
+  body::before{width:560px;height:560px;right:-260px;top:-200px;border:2px solid var(--ink);opacity:.9;border-color:rgba(20,20,20,.14)}
+  body::after{width:460px;height:460px;left:-230px;bottom:-190px;border:2px solid var(--pink);opacity:.5}
+  .screen,.powered,.wrap{position:relative;z-index:1}
+  h1,.disp{font-family:var(--serif);font-weight:800;letter-spacing:-.01em}
+  .powered{flex:0 0 auto;text-align:center;padding:14px 12px calc(14px + env(safe-area-inset-bottom));font-size:.72rem;color:#8c8c8c;letter-spacing:.03em}
+  .powered a{color:inherit;text-decoration:none}
+  .powered b{color:var(--ink);font-weight:700;letter-spacing:.05em}
+  .powered span{color:#4d4d4d}
+
+  .screen{display:none;min-height:0;flex-direction:column;align-items:center;justify-content:center;padding:22px 18px;text-align:center}
+  .screen.on{display:flex;flex:1}
+  .logo{width:min(54vw,220px);height:auto;margin-bottom:4px}
+  h1{font-size:2.1rem;line-height:1.05;margin:8px 0 6px}
+  p.sub{color:var(--muted);margin:0 0 20px;font-size:1.02rem;line-height:1.45}
+  .script{font-family:var(--script);font-size:2.3rem;line-height:1.1;color:var(--pink-deep);margin:6px 0 0}
+  form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px;background:#fff;border:2px solid var(--ink);border-radius:26px;padding:20px;box-shadow:6px 6px 0 var(--pink)}
+  input{width:100%;font:inherit;font-size:1.05rem;padding:14px 16px;border:2px solid var(--ink);border-radius:14px;background:var(--bg);color:var(--ink)}
   input:focus{outline:3px solid var(--pink);outline-offset:1px}
-  button.primary{font:inherit;font-weight:700;font-size:1.1rem;padding:15px 18px;border:0;border-radius:14px;background:var(--ink);color:#fff;cursor:pointer}
+  button.primary{font:inherit;font-weight:700;font-size:1.1rem;padding:16px 18px;border:0;border-radius:999px;background:var(--ink);color:#fff;cursor:pointer;box-shadow:0 5px 0 var(--pink);transition:transform .08s,box-shadow .08s}
+  button.primary:active{transform:translateY(4px);box-shadow:0 1px 0 var(--pink)}
   button.primary:disabled{opacity:.55}
-  .err{color:var(--red);min-height:1.3em;font-size:.95rem;margin:2px 0 0}
-  .pill{display:inline-block;background:var(--pink-soft);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:.9rem;font-weight:600;margin-bottom:12px}
-  .pulse{width:16px;height:16px;border-radius:50%;background:var(--pink);margin:18px auto 0;animation:pulse 1.4s ease-in-out infinite}
-  @keyframes pulse{0%,100%{transform:scale(.7);opacity:.6}50%{transform:scale(1.25);opacity:1}}
+  .err{color:var(--red);min-height:1.3em;font-size:.95rem;margin:0}
+  .pill{display:inline-block;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:6px 16px;font-size:.92rem;font-weight:600;margin-bottom:12px}
+  .pulse{width:18px;height:18px;border-radius:50%;background:var(--pink);margin:22px auto 0;animation:ripple 1.6s ease-out infinite}
+  @keyframes ripple{0%{box-shadow:0 0 0 0 rgba(240,143,168,.7)}100%{box-shadow:0 0 0 30px rgba(240,143,168,0)}}
   .linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;margin-top:22px;cursor:pointer}
 
   /* question */
-  #sQuestion{justify-content:flex-start;padding-top:22px}
-  .qmeta{display:flex;justify-content:space-between;width:100%;max-width:520px;font-weight:700;font-size:.95rem;color:var(--muted)}
-  .bar{width:100%;max-width:520px;height:10px;border-radius:99px;background:#eadfd9;overflow:hidden;margin:8px 0 18px}
-  .bar>i{display:block;height:100%;width:100%;background:var(--pink);transform-origin:left;transition:transform .1s linear}
-  .qtext{font-family:Georgia,"Times New Roman",serif;font-size:1.45rem;line-height:1.3;margin:0 0 18px;max-width:520px}
+  #sQuestion{justify-content:flex-start;padding-top:16px}
+  .timepill{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:7px 18px;font-size:.95rem;font-weight:600}
+  .timepill b{font-variant-numeric:tabular-nums;font-weight:700;min-width:1.4em;display:inline-block}
+  .medallion{width:92px;height:92px;border-radius:50%;background:var(--bg);border:2px solid var(--ink);box-shadow:0 0 0 5px #fff,0 0 0 7px var(--pink);margin:20px 0 8px;display:grid;place-items:center;overflow:hidden}
+  .medallion img{width:92%;height:92%;object-fit:contain;display:block}
+  #sQuestion .script{margin:2px 0 16px}
+  .qmeta{width:100%;max-width:520px;text-align:left;font-weight:700;font-size:.9rem;color:var(--muted)}
+  .bar{width:100%;max-width:520px;height:12px;border-radius:99px;background:#fff;border:2px solid var(--ink);overflow:hidden;margin:6px 0 16px}
+  .bar>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--pink),var(--pink-deep));transform-origin:left;transition:transform .1s linear}
+  .qtext{font-family:var(--serif);font-weight:600;font-size:1.45rem;line-height:1.3;margin:0 0 18px;max-width:520px}
   .opts{width:100%;max-width:520px;display:grid;gap:12px}
-  .opt{font:inherit;font-size:1.1rem;font-weight:600;text-align:left;display:flex;gap:12px;align-items:center;padding:16px;border:2px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);cursor:pointer}
+  .opt{font:inherit;font-size:1.08rem;font-weight:600;text-align:left;display:flex;gap:12px;align-items:center;padding:14px 16px;border:2px solid var(--ink);border-radius:18px;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
   .opt b{flex:0 0 34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:1rem}
-  .opt:active{transform:scale(.98)}
-  .opt.sel{background:var(--pink);border-color:var(--ink)}
+  .opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+  .opt.sel{background:var(--pink);box-shadow:0 1px 0 var(--ink);transform:translateY(3px)}
+  .opt.sel b{background:#fff;color:var(--ink)}
   .opts.locked .opt{pointer-events:none;opacity:.55}
   .opts.locked .opt.sel{opacity:1}
-  .locknote{min-height:1.5em;margin-top:14px;font-weight:600}
+  .locknote{min-height:1.5em;margin:14px 0 0;font-weight:600}
 
   /* result + winner flash */
-  .flash{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px;z-index:10}
+  .flash{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px 24px 70px;z-index:10;overflow:hidden}
+  .flash::before{content:"";position:absolute;width:150vmax;height:150vmax;border-radius:50%;border:3px solid rgba(255,255,255,.18);box-shadow:0 0 0 40px rgba(255,255,255,.06),0 0 0 90px rgba(255,255,255,.05);pointer-events:none}
+  .flash>*{position:relative}
   .flash.on{display:flex}
-  .flash h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.6rem,14vw,5rem);margin:0;line-height:1}
+  .flash h2{font-family:var(--serif);font-weight:800;font-size:clamp(2.6rem,13vw,4.6rem);margin:0;line-height:1}
   .flash p{font-size:1.2rem;margin:14px 0 0;max-width:420px}
   .flash .big{font-size:5rem;line-height:1;margin-bottom:10px}
+  .flash .medal{width:112px;height:112px;border-radius:50%;background:#fff;color:var(--green);display:grid;place-items:center;font-size:4rem;font-weight:800;box-shadow:0 0 0 8px rgba(255,255,255,.3)}
   .flash.good{background:var(--green);animation:flashG .7s ease-in-out infinite alternate}
   .flash.bad{background:var(--red);animation:flashR .7s ease-in-out infinite alternate}
   .flash.win{background:var(--green);animation:flashG .5s ease-in-out infinite alternate}
@@ -59,19 +81,11 @@
   .flash.good .big,.flash.win .big{animation:jump .6s ease-in-out infinite}
   @keyframes jump{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
   .flash .small{font-size:.95rem;opacity:.92;margin-top:26px}
+  .flash .pw{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));font-size:.74rem;letter-spacing:.03em;color:rgba(255,255,255,.88)}
+  .flash .pw a{color:inherit;text-decoration:none}.flash .pw b{color:#fff}
   .confetti{position:fixed;top:-12px;width:10px;height:16px;z-index:11;opacity:.95;animation:fall linear forwards;pointer-events:none}
   @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-  .final{background:var(--bg)}
-
-  html,body{min-height:100%}
-  body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
-  .screen{min-height:0}
-  .screen.on{flex:1}
-  .powered{flex:0 0 auto;text-align:center;padding:14px 12px calc(14px + env(safe-area-inset-bottom));font-size:.72rem;color:#8c8c8c;letter-spacing:.02em}
-  .powered a{color:inherit;text-decoration:none}
-  .powered b{color:#141414;font-weight:800;letter-spacing:.04em}
-  .powered span{color:#4d4d4d}
-  @media (prefers-reduced-motion:reduce){.flash.good,.flash.bad,.flash.win{animation:none}.flash .big{animation:none!important}}
+  @media (prefers-reduced-motion:reduce){.flash.good,.flash.bad,.flash.win{animation:none}.flash .big{animation:none!important}.pulse{animation:none}}
 </style>
 </head>
 <body>
@@ -99,7 +113,10 @@
 </section>
 
 <section class="screen" id="sQuestion">
-  <div class="qmeta"><span id="qNum">Question 1 of 10</span><span id="qTime">20</span></div>
+  <div class="timepill">Time left: <b id="qTime">20</b>s</div>
+  <div class="medallion"><img src="logo.png" alt="BallHerTalk"></div>
+  <div class="script">Watch Party Games</div>
+  <div class="qmeta"><span id="qNum">Question 1 of 10</span></div>
   <div class="bar"><i id="qBar"></i></div>
   <p class="qtext" id="qText"></p>
   <div class="opts" id="qOpts"></div>
@@ -132,6 +149,7 @@
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:false}});
 
   var $ = function(id){ return document.getElementById(id); };
+  var PW='<div class="pw"><a href="https://giotradegroup.co.za" target="_blank" rel="noopener">Powered by <b>GIOTRADE</b> TECHNOLOGIES&reg;</a></div>';
   var player = null;        // {id, first, last}
   var offset = 0;           // server time - local time (ms)
   var rtOK = false;
@@ -320,12 +338,12 @@
     if(res.is_correct){
       f.className='flash good on';
       f.innerHTML='<div class="big">🎉</div><h2>CORRECT!</h2><p>Nice one, '+esc(player.first)+'!</p><div class="small">'+(qState.idx+1>=qState.total?'That was the last question!':'Next question coming up…')+'</div>';
-      vibrate([180,80,180,80,320]);
+      f.insertAdjacentHTML('beforeend',PW); vibrate([700,100,700,100,700,100,1000]);
     } else {
       f.className='flash bad on';
       f.innerHTML='<div class="big">'+(res.answered?'✗':'⏱')+'</div><h2>'+(res.answered?'WRONG':"TIME'S UP")+'</h2>'+
         '<p>The answer was <b>'+esc(right)+'</b></p><div class="small">'+(qState.idx+1>=qState.total?'That was the last question!':'Next question coming up…')+'</div>';
-      vibrate(400);
+      f.insertAdjacentHTML('beforeend',PW); vibrate([300,150,300,150,300]);
     }
     // after the flash, leave a calm waiting screen underneath
     setTimeout(function(){
@@ -344,9 +362,9 @@
       var d=r.data;
       if(d.winner){
         var f=$('flash'); f.className='flash win on';
-        f.innerHTML='<div class="big">🏆</div><h2>WINNER!</h2><p>'+esc(player.first)+' '+esc(player.last)+'<br>You got '+d.score+' out of '+d.total+' right!</p><div class="small">Show this screen to the BallHerTalk team</div>';
-        vibrate([300,120,300,120,600]);
-        var n=0; var v=setInterval(function(){ vibrate([250,100,250]); if(++n>6) clearInterval(v); }, 2000);
+        f.innerHTML='<div class="medal">✓</div><h2>WINNER!</h2><p>'+esc(player.first)+' '+esc(player.last)+'<br>You got '+d.score+' out of '+d.total+' right!</p><div class="small">Show this screen to the BallHerTalk team</div>';
+        f.insertAdjacentHTML('beforeend',PW); vibrate([800,120,800,120,800,120,1400]);
+        var n=0; var v=setInterval(function(){ vibrate([600,100,600,100,600]); if(++n>6) clearInterval(v); }, 2000);
         confetti();
       } else {
         $('finalTitle').textContent='Thanks for playing!';
