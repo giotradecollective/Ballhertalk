@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fef9f5">
+<title>Watch Party Games | BallHerTalk</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --bg:#fef9f5; --ink:#141414; --pink:#f08fa8; --pink-soft:#fde3ea; --green:#10b457; --red:#e5303f; --muted:#6b6b6b;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);touch-action:manipulation}
+  .screen{display:none;min-height:100%;flex-direction:column;align-items:center;justify-content:center;padding:20px 18px;text-align:center}
+  .screen.on{display:flex}
+  .logo{width:min(56vw,230px);height:auto;margin-bottom:6px}
+  h1{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:1.7rem;margin:6px 0 4px}
+  p.sub{color:var(--muted);margin:0 0 18px;font-size:1rem;line-height:1.4}
+  form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
+  input{width:100%;font:inherit;font-size:1.05rem;padding:14px 16px;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink)}
+  input:focus{outline:3px solid var(--pink);outline-offset:1px}
+  button.primary{font:inherit;font-weight:700;font-size:1.1rem;padding:15px 18px;border:0;border-radius:14px;background:var(--ink);color:#fff;cursor:pointer}
+  button.primary:disabled{opacity:.55}
+  .err{color:var(--red);min-height:1.3em;font-size:.95rem;margin:2px 0 0}
+  .pill{display:inline-block;background:var(--pink-soft);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:.9rem;font-weight:600;margin-bottom:12px}
+  .pulse{width:16px;height:16px;border-radius:50%;background:var(--pink);margin:18px auto 0;animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(.7);opacity:.6}50%{transform:scale(1.25);opacity:1}}
+  .linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;margin-top:22px;cursor:pointer}
+
+  /* question */
+  #sQuestion{justify-content:flex-start;padding-top:22px}
+  .qmeta{display:flex;justify-content:space-between;width:100%;max-width:520px;font-weight:700;font-size:.95rem;color:var(--muted)}
+  .bar{width:100%;max-width:520px;height:10px;border-radius:99px;background:#eadfd9;overflow:hidden;margin:8px 0 18px}
+  .bar>i{display:block;height:100%;width:100%;background:var(--pink);transform-origin:left;transition:transform .1s linear}
+  .qtext{font-family:Georgia,"Times New Roman",serif;font-size:1.45rem;line-height:1.3;margin:0 0 18px;max-width:520px}
+  .opts{width:100%;max-width:520px;display:grid;gap:12px}
+  .opt{font:inherit;font-size:1.1rem;font-weight:600;text-align:left;display:flex;gap:12px;align-items:center;padding:16px;border:2px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);cursor:pointer}
+  .opt b{flex:0 0 34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:1rem}
+  .opt:active{transform:scale(.98)}
+  .opt.sel{background:var(--pink);border-color:var(--ink)}
+  .opts.locked .opt{pointer-events:none;opacity:.55}
+  .opts.locked .opt.sel{opacity:1}
+  .locknote{min-height:1.5em;margin-top:14px;font-weight:600}
+
+  /* result + winner flash */
+  .flash{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px;z-index:10}
+  .flash.on{display:flex}
+  .flash h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.6rem,14vw,5rem);margin:0;line-height:1}
+  .flash p{font-size:1.2rem;margin:14px 0 0;max-width:420px}
+  .flash .big{font-size:5rem;line-height:1;margin-bottom:10px}
+  .flash.good{background:var(--green);animation:flashG .7s ease-in-out infinite alternate}
+  .flash.bad{background:var(--red);animation:flashR .7s ease-in-out infinite alternate}
+  .flash.win{background:var(--green);animation:flashG .5s ease-in-out infinite alternate}
+  @keyframes flashG{from{background:#0c9a49}to{background:#2fe27f}}
+  @keyframes flashR{from{background:#c41f2e}to{background:#ff5a66}}
+  .flash.good .big,.flash.win .big{animation:jump .6s ease-in-out infinite}
+  @keyframes jump{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+  .flash .small{font-size:.95rem;opacity:.92;margin-top:26px}
+  .confetti{position:fixed;top:-12px;width:10px;height:16px;z-index:11;opacity:.95;animation:fall linear forwards;pointer-events:none}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+  .final{background:var(--bg)}
+  @media (prefers-reduced-motion:reduce){.flash.good,.flash.bad,.flash.win{animation:none}.flash .big{animation:none!important}}
+</style>
+</head>
+<body>
+
+<section class="screen on" id="sLogin">
+  <img class="logo" src="logo.png" alt="BallHerTalk">
+  <h1>Watch Party Games</h1>
+  <p class="sub">Join the live quiz. Enter your details to get in.</p>
+  <form id="loginForm" autocomplete="on" novalidate>
+    <input id="fFirst" name="given-name" autocomplete="given-name" placeholder="Name" maxlength="60" required>
+    <input id="fLast" name="family-name" autocomplete="family-name" placeholder="Surname" maxlength="60" required>
+    <input id="fEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="Email address" maxlength="200" required>
+    <button class="primary" id="joinBtn" type="submit">Join the game</button>
+    <p class="err" id="loginErr" role="alert"></p>
+  </form>
+</section>
+
+<section class="screen" id="sLobby">
+  <img class="logo" src="logo.png" alt="BallHerTalk">
+  <span class="pill" id="whoami"></span>
+  <h1 id="lobbyTitle">You're in!</h1>
+  <p class="sub" id="lobbySub">Waiting for the host to start the quiz.<br>Keep this screen open.</p>
+  <div class="pulse"></div>
+  <button class="linkbtn" id="switchUser" type="button">Not you? Switch player</button>
+</section>
+
+<section class="screen" id="sQuestion">
+  <div class="qmeta"><span id="qNum">Question 1 of 10</span><span id="qTime">20</span></div>
+  <div class="bar"><i id="qBar"></i></div>
+  <p class="qtext" id="qText"></p>
+  <div class="opts" id="qOpts"></div>
+  <p class="locknote" id="lockNote" aria-live="polite"></p>
+</section>
+
+<section class="screen" id="sWait">
+  <div class="pulse"></div>
+  <h1 id="waitTitle">Next question coming up</h1>
+  <p class="sub" id="waitSub">Get ready!</p>
+</section>
+
+<section class="screen final" id="sFinal">
+  <img class="logo" src="logo.png" alt="BallHerTalk">
+  <h1 id="finalTitle">Thanks for playing!</h1>
+  <p class="sub" id="finalSub"></p>
+</section>
+
+<div class="flash" id="flash" role="alert" aria-live="assertive"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function(){
+  'use strict';
+  var SUPABASE_URL = 'https://betoucohxzgsibocoqnb.supabase.co';
+  var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJldG91Y29oeHpnc2lib2NvcW5iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1MTM3MTAsImV4cCI6MjExMDA4OTcxMH0.5bkS73wQTbJDdBXGDM_s5y-8cGZKTwNQQdQDV-XuK2c';
+  var STORE = 'bht_wpg_player';
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:false}});
+
+  var $ = function(id){ return document.getElementById(id); };
+  var player = null;        // {id, first, last}
+  var offset = 0;           // server time - local time (ms)
+  var rtOK = false;
+  var shown = null;         // key of what is on screen, e.g. "q3", "lobby", "ended"
+  var qState = null;        // current question {idx, closesAt, locked, choice, options, resultTimer}
+  var tickTimer = null;
+  var polling = false;
+  var wakeLock = null;
+
+  function show(id){
+    ['sLogin','sLobby','sQuestion','sWait','sFinal'].forEach(function(s){ $(s).classList.toggle('on', s===id); });
+  }
+  function nowServer(){ return Date.now() + offset; }
+  function vibrate(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+  function esc(s){ var d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+  /* ---------- login ---------- */
+  function loadPlayer(){
+    try{ var p = JSON.parse(localStorage.getItem(STORE)||'null'); if(p && p.id) return p; }catch(e){}
+    return null;
+  }
+  function savePlayer(p){ try{ localStorage.setItem(STORE, JSON.stringify(p)); }catch(e){} }
+
+  $('loginForm').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var f=$('fFirst').value.trim(), l=$('fLast').value.trim(), e=$('fEmail').value.trim();
+    var err=$('loginErr'); err.textContent='';
+    if(!f||!l){ err.textContent='Please enter your name and surname.'; return; }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){ err.textContent='Please enter a valid email address.'; return; }
+    var btn=$('joinBtn'); btn.disabled=true; btn.textContent='Joining…';
+    sb.rpc('wpg_join',{p_email:e,p_first:f,p_surname:l}).then(function(r){
+      btn.disabled=false; btn.textContent='Join the game';
+      if(r.error){ err.textContent = (r.error.message||'Could not join').replace(/^.*?:\s*/,''); return; }
+      player = {id:r.data.player_id, first:r.data.first_name, last:r.data.surname, email:e};
+      savePlayer(player);
+      enterGame();
+    }, function(){ btn.disabled=false; btn.textContent='Join the game'; err.textContent='No connection. Please check your data or Wi-Fi and try again.'; });
+  });
+
+  $('switchUser').addEventListener('click', function(){
+    try{ localStorage.removeItem(STORE); }catch(e){}
+    location.reload();
+  });
+
+  /* ---------- game loop ---------- */
+  function enterGame(){
+    $('whoami').textContent = player.first + ' ' + player.last;
+    show('sLobby');
+    shown = 'lobby';
+    try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){ wakeLock=w; }, function(){}); }catch(e){}
+    document.addEventListener('visibilitychange', function(){
+      if(document.visibilityState==='visible'){
+        refresh();
+        try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){ wakeLock=w; }, function(){}); }catch(e){}
+      }
+    });
+    // realtime (instant) + polling (safety net)
+    try{
+      sb.channel('wpg-game').on('postgres_changes',{event:'*',schema:'public',table:'wpg_game'}, function(){ refresh(); })
+        .subscribe(function(status){ rtOK = (status==='SUBSCRIBED'); });
+    }catch(e){}
+    var n=0;
+    setInterval(function(){ n++; if(!rtOK || n%6===0) refresh(); }, 1500);
+    refresh();
+  }
+
+  function refresh(){
+    if(polling) { pendingRefresh = true; return; }
+    polling = true;
+    sb.rpc('wpg_state').then(function(r){
+      polling=false;
+      if(r.error || !r.data) return;
+      onState(r.data);
+      if(pendingRefresh){ pendingRefresh=false; refresh(); }
+    }, function(){ polling=false; });
+  }
+  var pendingRefresh=false;
+
+  function onState(s){
+    offset = new Date(s.server_now).getTime() - Date.now();
+    if(s.phase==='lobby'){
+      if(shown!=='lobby'){ clearFlash(); stopTick(); qState=null; show('sLobby'); shown='lobby'; }
+      return;
+    }
+    if(s.phase==='question'){
+      var key='q'+s.q_index;
+      if(shown!==key){
+        shown=key; clearFlash(); stopTick();
+        loadQuestion(s, key);
+      } else if(qState){
+        // host may have closed the question early
+        qState.closesAt = new Date(s.closes_at).getTime();
+      }
+      return;
+    }
+    if(s.phase==='ended'){
+      if(shown!=='ended'){ shown='ended'; clearFlash(); stopTick(); showFinal(); }
+    }
+  }
+
+  /* ---------- questions ---------- */
+  function loadQuestion(s, key){
+    sb.rpc('wpg_get_question',{p_player:player.id}).then(function(r){
+      if(shown!==key) return;                       // moved on already
+      if(r.error || !r.data){ shown=null; return; } // try again on next refresh
+      var q=r.data;
+      qState={ idx:q.idx, key:key, closesAt:new Date(q.closes_at).getTime(), opensAt:new Date(q.opens_at).getTime(),
+               options:q.options, locked:q.my_choice!==null && q.my_choice!==undefined, choice:q.my_choice, resultDone:false, total:s.total };
+      renderQuestion(q, s.total);
+      startTick();
+    });
+  }
+
+  function renderQuestion(q, total){
+    $('qNum').textContent='Question '+(q.idx+1)+' of '+total;
+    $('qText').textContent=q.question;
+    var box=$('qOpts'); box.innerHTML=''; box.classList.remove('locked');
+    var letters=['A','B','C','D','E','F'];
+    q.options.forEach(function(o,i){
+      var b=document.createElement('button'); b.type='button'; b.className='opt'; b.setAttribute('data-i',i);
+      b.innerHTML='<b>'+letters[i]+'</b><span>'+esc(o)+'</span>';
+      b.addEventListener('click', function(){ choose(i); });
+      box.appendChild(b);
+    });
+    $('lockNote').textContent='';
+    if(qState.locked) markLocked(qState.choice);
+    show('sQuestion');
+  }
+
+  function markLocked(i){
+    var box=$('qOpts'); box.classList.add('locked');
+    var btns=box.querySelectorAll('.opt');
+    for(var k=0;k<btns.length;k++){ btns[k].classList.toggle('sel', k===i); }
+    $('lockNote').textContent='Answer locked in ✓';
+  }
+
+  function choose(i){
+    if(!qState || qState.locked) return;
+    if(nowServer() > qState.closesAt + 800){ $('lockNote').textContent='Too late!'; return; }
+    qState.locked=true; qState.choice=i; markLocked(i); vibrate(30);
+    var qi=qState.idx;
+    sb.rpc('wpg_answer',{p_player:player.id,p_q_idx:qi,p_choice:i}).then(function(r){
+      if(r.error || !r.data || !r.data.ok){
+        if(qState && qState.idx===qi){
+          if(r.data && r.data.reason==='late'){ $('lockNote').textContent='Too late - answer not counted'; }
+          else if(r.error){ $('lockNote').textContent='Connection problem - tap again'; qState.locked=false; $('qOpts').classList.remove('locked'); }
+        }
+      } else if(r.data.choice!==i && qState && qState.idx===qi){ markLocked(r.data.choice); }
+    }, function(){
+      if(qState && qState.idx===qi){ qState.locked=false; $('qOpts').classList.remove('locked'); $('lockNote').textContent='Connection problem - tap again'; }
+    });
+  }
+
+  function startTick(){
+    stopTick();
+    tickTimer=setInterval(tick,100); tick();
+  }
+  function stopTick(){ if(tickTimer){ clearInterval(tickTimer); tickTimer=null; } }
+
+  function tick(){
+    if(!qState) return;
+    var total=Math.max(1, qState.closesAt-qState.opensAt);
+    var left=qState.closesAt-nowServer();
+    $('qTime').textContent = Math.max(0, Math.ceil(left/1000));
+    $('qBar').style.transform='scaleX('+Math.max(0,Math.min(1,left/total))+')';
+    if(left<=0 && !qState.resultDone){
+      qState.resultDone=true; stopTick();
+      fetchResult(qState.idx, 0);
+    }
+  }
+
+  function fetchResult(idx, attempt){
+    sb.rpc('wpg_my_result',{p_player:player.id,p_q_idx:idx}).then(function(r){
+      if(!qState || qState.idx!==idx) return;
+      if(r.error || !r.data){
+        if(attempt<20) setTimeout(function(){ fetchResult(idx, attempt+1); }, 400);
+        return;
+      }
+      showResult(r.data);
+    }, function(){ if(attempt<20) setTimeout(function(){ fetchResult(idx, attempt+1); }, 600); });
+  }
+
+  function showResult(res){
+    var f=$('flash');
+    var right = res.correct_choice!==null ? (qState.options[res.correct_choice]||'') : '';
+    if(res.is_correct){
+      f.className='flash good on';
+      f.innerHTML='<div class="big">🎉</div><h2>CORRECT!</h2><p>Nice one, '+esc(player.first)+'!</p><div class="small">'+(qState.idx+1>=qState.total?'That was the last question!':'Next question coming up…')+'</div>';
+      vibrate([180,80,180,80,320]);
+    } else {
+      f.className='flash bad on';
+      f.innerHTML='<div class="big">'+(res.answered?'✗':'⏱')+'</div><h2>'+(res.answered?'WRONG':"TIME'S UP")+'</h2>'+
+        '<p>The answer was <b>'+esc(right)+'</b></p><div class="small">'+(qState.idx+1>=qState.total?'That was the last question!':'Next question coming up…')+'</div>';
+      vibrate(400);
+    }
+    // after the flash, leave a calm waiting screen underneath
+    setTimeout(function(){
+      if(shown===qState.key){ clearFlash(); var last=(qState.idx+1>=qState.total); $('waitTitle').textContent= last?'That was the last question!':'Next question coming up'; $('waitSub').textContent= last?'Waiting for the final result…':'Get ready!'; show('sWait'); }
+    }, 4500);
+  }
+
+  function clearFlash(){ var f=$('flash'); f.className='flash'; f.innerHTML=''; }
+
+  /* ---------- end of quiz ---------- */
+  function showFinal(attempt){
+    attempt=attempt||0;
+    sb.rpc('wpg_final',{p_player:player.id}).then(function(r){
+      if(shown!=='ended') return;
+      if(r.error || !r.data){ if(attempt<20) setTimeout(function(){ showFinal(attempt+1); }, 500); return; }
+      var d=r.data;
+      if(d.winner){
+        var f=$('flash'); f.className='flash win on';
+        f.innerHTML='<div class="big">🏆</div><h2>WINNER!</h2><p>'+esc(player.first)+' '+esc(player.last)+'<br>You got '+d.score+' out of '+d.total+' right!</p><div class="small">Show this screen to the BallHerTalk team</div>';
+        vibrate([300,120,300,120,600]);
+        var n=0; var v=setInterval(function(){ vibrate([250,100,250]); if(++n>6) clearInterval(v); }, 2000);
+        confetti();
+      } else {
+        $('finalTitle').textContent='Thanks for playing!';
+        $('finalSub').innerHTML='You got <b>'+d.score+' out of '+d.total+'</b> right.<br>You needed '+Math.ceil(d.total*0.8)+' to win. See you at the next watch party!';
+        show('sFinal');
+      }
+    });
+  }
+
+  function confetti(){
+    var colors=['#f08fa8','#ffffff','#141414','#ffe27a'];
+    for(var i=0;i<70;i++){
+      var c=document.createElement('i'); c.className='confetti';
+      c.style.left=Math.random()*100+'vw'; c.style.background=colors[i%colors.length];
+      c.style.animationDuration=(2.5+Math.random()*3)+'s'; c.style.animationDelay=(Math.random()*1.5)+'s';
+      document.body.appendChild(c); setTimeout((function(el){ return function(){ el.remove(); }; })(c), 8000);
+    }
+  }
+
+  /* ---------- boot ---------- */
+  player = loadPlayer();
+  if(player){
+    // re-confirm the saved player (also recovers if the database was reset)
+    if(player.email){
+      sb.rpc('wpg_join',{p_email:player.email,p_first:player.first,p_surname:player.last}).then(function(r){
+        if(r.error || !r.data){ show('sLogin'); return; }
+        player.id=r.data.player_id; savePlayer(player); enterGame();
+      }, function(){ enterGame(); });
+    } else { show('sLogin'); }
+  }
+})();
+</script>
+</body>
+</html>

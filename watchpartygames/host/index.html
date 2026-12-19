@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141414">
+<title>Quiz Control | BallHerTalk</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root{--bg:#fef9f5;--ink:#141414;--pink:#f08fa8;--pink-soft:#fde3ea;--green:#10b457;--red:#e5303f;--muted:#6b6b6b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  .wrap{max-width:780px;margin:0 auto;padding:16px}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  header img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:1.5rem;margin:0}
+  .sub{color:var(--muted);font-size:.9rem}
+  .card{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:16px;margin-bottom:14px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .stat{flex:1 1 120px;background:var(--pink-soft);border-radius:14px;padding:10px 12px}
+  .stat b{display:block;font-size:1.8rem;line-height:1.1}
+  .stat span{font-size:.8rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  input{font:inherit;font-size:1.1rem;padding:13px 14px;border:2px solid var(--ink);border-radius:12px;width:100%;background:#fff}
+  button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:15px 18px;cursor:pointer;color:#fff;background:var(--ink)}
+  button:disabled{opacity:.35;cursor:not-allowed}
+  button.big{font-size:1.25rem;padding:20px 18px;width:100%}
+  button.go{background:var(--green)} button.warn{background:var(--red)} button.soft{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+  .badge{display:inline-block;padding:5px 12px;border-radius:999px;font-weight:700;font-size:.85rem;background:var(--ink);color:#fff}
+  .badge.lobby{background:#8a8a8a}.badge.question{background:var(--green)}.badge.ended{background:var(--red)}
+  .qtext{font-family:Georgia,"Times New Roman",serif;font-size:1.35rem;margin:10px 0}
+  ol.opts{list-style:upper-alpha;padding-left:28px;margin:0}
+  ol.opts li{padding:6px 8px;border-radius:10px;margin:4px 0;font-weight:600}
+  ol.opts li.ok{background:var(--green);color:#fff}
+  .timer{font-size:2.4rem;font-weight:800;font-variant-numeric:tabular-nums}
+  .err{color:var(--red);font-weight:600;min-height:1.3em;margin:8px 0 0}
+  table{width:100%;border-collapse:collapse}
+  td,th{text-align:left;padding:7px 6px;border-bottom:1px solid #eadfd9}
+  td.n,th.n{text-align:right;width:70px}
+  .winner-banner{background:var(--green);color:#fff;border-radius:14px;padding:14px;text-align:center;font-weight:800;font-size:1.2rem;margin-bottom:10px}
+  .hidden{display:none}
+  .tiny{font-size:.8rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="../logo.png" alt="BallHerTalk">
+    <div><h1>Quiz Control</h1><div class="sub">BallHerTalk Watch Party Games</div></div>
+  </header>
+
+  <div class="card" id="gate">
+    <p style="margin-top:0"><b>Host PIN</b></p>
+    <input id="pin" type="password" autocomplete="off" autocapitalize="characters" placeholder="Enter PIN">
+    <p class="err" id="gateErr"></p>
+    <button class="big" id="pinBtn" type="button">Open controls</button>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div class="card">
+      <div class="row" style="align-items:center;justify-content:space-between">
+        <span class="badge lobby" id="phaseBadge">LOBBY</span>
+        <span class="tiny" id="qCounter"></span>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <div class="stat"><b id="sPlayers">0</b><span>Players joined</span></div>
+        <div class="stat"><b id="sAnswered">0</b><span>Answered</span></div>
+        <div class="stat"><b id="sCorrect">0</b><span>Got it right</span></div>
+      </div>
+    </div>
+
+    <div class="card" id="qCard">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <div class="tiny" id="qLabel"></div>
+        <div class="timer" id="timer">--</div>
+      </div>
+      <p class="qtext" id="qText">The quiz has not started. Players are waiting in the lobby.</p>
+      <ol class="opts" id="qOpts"></ol>
+      <div id="fastestBox" class="hidden" style="margin-top:12px"><b>Fastest correct:</b> <span id="fastest"></span></div>
+    </div>
+
+    <div class="card">
+      <button class="big go" id="btnStart" type="button">START QUIZ</button>
+      <div class="row" style="margin-top:10px">
+        <button class="big" id="btnNext" type="button" style="flex:1 1 200px">NEXT QUESTION</button>
+        <button class="big soft" id="btnClose" type="button" style="flex:1 1 200px">CLOSE ANSWERS NOW</button>
+      </div>
+      <button class="big warn" id="btnEnd" type="button" style="margin-top:10px">END QUIZ &amp; REVEAL WINNERS</button>
+      <p class="err" id="actErr"></p>
+      <p class="tiny">Tip: let each question's result show on the phones (about 5 seconds) before pressing Next.</p>
+    </div>
+
+    <div class="card" id="winCard">
+      <div class="winner-banner hidden" id="winBanner"></div>
+      <b id="winTitle">Leaderboard</b>
+      <table><thead><tr><th>Player</th><th class="n">Score</th></tr></thead><tbody id="winRows"></tbody></table>
+      <p class="tiny" id="winNote"></p>
+    </div>
+
+    <div class="card">
+      <button class="soft" id="btnReset" type="button">Reset game (clears all answers, back to lobby)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var URL_='https://betoucohxzgsibocoqnb.supabase.co';
+  var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJldG91Y29oeHpnc2lib2NvcW5iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1MTM3MTAsImV4cCI6MjExMDA4OTcxMH0.5bkS73wQTbJDdBXGDM_s5y-8cGZKTwNQQdQDV-XuK2c';
+  var $=function(i){return document.getElementById(i);};
+  var pin=null, status=null, offset=0, busy=false, timerH=null;
+
+  function rpc(fn, args){
+    return fetch(URL_+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args)})
+      .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error((j&&j.message)||'Request failed'); return j; }); });
+  }
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+  function tryPin(p){
+    $('gateErr').textContent='';
+    return rpc('wpg_host_status',{p_pin:p}).then(function(s){
+      pin=p; try{sessionStorage.setItem('bht_host_pin',p);}catch(e){}
+      $('gate').classList.add('hidden'); $('panel').classList.remove('hidden');
+      render(s); setInterval(poll,1000); timerH=setInterval(drawTimer,200);
+    }).catch(function(e){ $('gateErr').textContent = /Wrong PIN/i.test(e.message)?'Wrong PIN, try again.':'Could not connect: '+e.message; });
+  }
+  $('pinBtn').addEventListener('click',function(){ tryPin($('pin').value.trim()); });
+  $('pin').addEventListener('keydown',function(e){ if(e.key==='Enter') tryPin($('pin').value.trim()); });
+  try{ var saved=sessionStorage.getItem('bht_host_pin'); if(saved) tryPin(saved); }catch(e){}
+
+  function poll(){
+    if(busy) return; busy=true;
+    rpc('wpg_host_status',{p_pin:pin}).then(render).catch(function(){}).then(function(){busy=false;});
+  }
+
+  function act(a, confirmMsg){
+    if(confirmMsg && !confirm(confirmMsg)) return;
+    $('actErr').textContent='';
+    rpc('wpg_host_action',{p_pin:pin,p_action:a}).then(function(){ poll(); })
+      .catch(function(e){ $('actErr').textContent=e.message; });
+  }
+  $('btnStart').onclick=function(){ act('start'); };
+  $('btnNext').onclick=function(){ act('next'); };
+  $('btnClose').onclick=function(){ act('close'); };
+  $('btnEnd').onclick=function(){ act('end','End the quiz now and reveal the winners to everyone?'); };
+  $('btnReset').onclick=function(){ act('reset','Reset the game? This deletes all answers and sends everyone back to the lobby.'); };
+
+  function render(s){
+    status=s;
+    var st=s.state; offset=new Date(st.server_now).getTime()-Date.now();
+    var b=$('phaseBadge'); b.className='badge '+st.phase;
+    b.textContent = st.phase==='lobby'?'LOBBY - WAITING TO START':(st.phase==='question'?'QUIZ LIVE':'QUIZ ENDED');
+    $('sPlayers').textContent=s.players; $('sAnswered').textContent=s.answered; $('sCorrect').textContent=s.correct;
+    var live = st.phase==='question';
+    $('qCounter').textContent = live ? ('Question '+(st.q_index+1)+' of '+st.total) : (st.phase==='ended'?'Finished':'10 questions ready');
+    if(live && s.question){
+      $('qLabel').textContent='Question '+(st.q_index+1)+' of '+st.total+' (host view - correct answer highlighted)';
+      $('qText').textContent=s.question.question;
+      var h=''; s.question.options.forEach(function(o,i){ h+='<li class="'+(i===s.question.correct?'ok':'')+'">'+esc(o)+'</li>'; });
+      $('qOpts').innerHTML=h;
+      var open = new Date(st.closes_at).getTime() > nowS();
+      var f=$('fastestBox');
+      if(!open && s.fastest && s.fastest.length){ f.classList.remove('hidden'); $('fastest').textContent=s.fastest.join(', '); } else f.classList.add('hidden');
+    } else {
+      $('qLabel').textContent='';
+      $('qText').textContent = st.phase==='ended' ? 'The quiz is over.' : 'The quiz has not started. Players are waiting in the lobby.';
+      $('qOpts').innerHTML=''; $('fastestBox').classList.add('hidden');
+    }
+    var last = live && st.q_index+1>=st.total;
+    var qOpen = live && new Date(st.closes_at).getTime() > nowS();
+    $('btnStart').classList.toggle('hidden', st.phase!=='lobby');
+    $('btnStart').disabled = s.players<1 && false;
+    $('btnNext').classList.toggle('hidden', !live || last);
+    $('btnClose').classList.toggle('hidden', !live);
+    $('btnClose').disabled = !qOpen;
+    $('btnEnd').classList.toggle('hidden', st.phase==='ended');
+    $('btnEnd').disabled = !live;
+    $('btnEnd').textContent = last ? 'END QUIZ & REVEAL WINNERS' : 'END QUIZ EARLY';
+
+    // winners / leaderboard
+    var ended = st.phase==='ended';
+    var rows = ended ? s.winners : s.top;
+    $('winTitle').textContent = ended ? ('Winners (at least '+s.threshold+' out of '+st.total+' right)') : 'Live leaderboard (top 10)';
+    var banner=$('winBanner');
+    if(ended){ banner.classList.remove('hidden'); banner.textContent = s.winners.length+' WINNER'+(s.winners.length===1?'':'S'); } else banner.classList.add('hidden');
+    var t=''; rows.forEach(function(r){ t+='<tr><td>'+esc(r.name)+'</td><td class="n"><b>'+r.score+'</b></td></tr>'; });
+    $('winRows').innerHTML = t || '<tr><td colspan="2" class="tiny">'+(ended?'Nobody reached the winning score.':'Scores appear after the first question.')+'</td></tr>';
+    $('winNote').textContent = ended ? 'These players saw the green WINNER screen on their phones.' : '';
+    drawTimer();
+  }
+  function nowS(){ return Date.now()+offset; }
+  function drawTimer(){
+    if(!status) return; var st=status.state;
+    if(st.phase!=='question'){ $('timer').textContent='--'; return; }
+    var left=Math.ceil((new Date(st.closes_at).getTime()-nowS())/1000);
+    $('timer').textContent = left>0 ? left+'s' : 'Closed';
+    $('btnClose').disabled = left<=0;
+  }
+})();
+</script>
+</body>
+</html>
