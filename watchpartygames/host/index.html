@@ -92,6 +92,7 @@
         <div class="stat"><b id="sPlayers">0</b><span>Players joined</span></div>
         <div class="stat"><b id="sAnswered">0</b><span>Answered</span></div>
         <div class="stat"><b id="sCorrect">0</b><span>Got it right</span></div>
+        <div class="stat"><b id="sIn">0</b><span id="sInLbl">Still in</span></div>
       </div>
     </div>
 
@@ -120,7 +121,7 @@
       </div>
       <button class="big warn" id="btnEnd" type="button" style="margin-top:10px">END QUIZ &amp; REVEAL WINNERS</button>
       <p class="err" id="actErr"></p>
-      <p class="tiny">Tip: answers are accepted for 2 seconds after the timer ends, so results appear on phones about 2 seconds later. Wait about 7 seconds after a question closes before pressing Next.</p>
+      <p class="tiny">Tip: results appear on phones about 2 seconds after a question closes, so wait about 7 seconds before pressing Next. Players who do not win a round are blocked from the next one.</p>
     </div>
 
     <div class="card" id="winCard">
@@ -152,7 +153,14 @@
   var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJldG91Y29oeHpnc2lib2NvcW5iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1MTM3MTAsImV4cCI6MjExMDA4OTcxMH0.5bkS73wQTbJDdBXGDM_s5y-8cGZKTwNQQdQDV-XuK2c';
   var $=function(i){return document.getElementById(i);};
   var pin=null, status=null, offset=0, busy=false, timerH=null, selLevel=null, lastPhase=null, ovOpen=true, ovBusy=false, pollN=0;
-  var LV_NAMES={easy:'Easy',medium:'Medium',hard:'Hard'};
+  var ROUNDS={
+    easy:{n:1,title:'The Warm-Up',pill:'Easy',expect:'Friendly mix of Bafana, PSL and Pirates, plus 2 easy history questions'},
+    medium:{n:2,title:'The Heat Is On',pill:'Medium',expect:'Tougher trophies, coaches and CAF runs, plus 2 easy history questions'},
+    hard:{n:3,title:'The Decider',pill:'Hard',expect:'Short and sharp. Highest score wins'}
+  };
+  function rn(l){ var r=ROUNDS[l]; return r?('Round '+r.n+': '+r.title):l; }
+  function rpill(l){ var r=ROUNDS[l]; return r?'<span class="lvtag">'+r.pill+'</span>':''; }
+  var LV_NAMES={easy:'Round 1',medium:'Round 2',hard:'Round 3'};
 
   function rpc(fn, args){
     return fetch(URL_+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args)})
@@ -187,8 +195,7 @@
       .catch(function(e){ $('actErr').textContent=e.message; });
   }
   $('btnStart').onclick=function(){
-    var n=LV_NAMES[selLevel]||selLevel;
-    act('start', selLevel?('Start the '+n+' round now?'):null, selLevel);
+    act('start', selLevel?('Start '+rn(selLevel)+' now?'):null, selLevel);
   };
   $('btnNextRound').onclick=function(){
     if(!selLevel){ $('actErr').textContent='Pick a level for the next round first.'; return; }
@@ -211,25 +218,25 @@
         if(!overall.length) h+='<p class="tiny">Standings appear after the first answers come in.</p>';
     else{
       h+='<table><thead><tr><th>#</th><th>Player</th>';
-      order.forEach(function(l){ h+='<th class="n">'+esc((LV_NAMES[l]||l).charAt(0))+'</th>'; });
+      order.forEach(function(l){ h+='<th class="n">R'+(ROUNDS[l]?ROUNDS[l].n:'?')+'</th>'; });
       h+='<th class="n">Total</th></tr></thead><tbody>';
       overall.forEach(function(p,i){
         h+='<tr><td>'+(i+1)+'</td><td>'+esc(p.name)+'</td>';
         order.forEach(function(l){ h+='<td class="n">'+((p.levels&&p.levels[l]!=null)?p.levels[l]:'-')+'</td>'; });
         h+='<td class="n"><b>'+p.total+'</b></td></tr>';
       });
-      h+='</tbody></table><p class="tiny">E = Easy, M = Medium, H = Hard. Ranked by running total of correct answers. Updates every few seconds.</p>';
+      h+='</tbody></table><p class="tiny">R1, R2, R3 = score in each round. Ranked by running total of correct answers. Updates every few seconds.</p>';
     }
-    h+='<b style="display:block;margin-top:14px">Round winners so far</b>';
+    h+='<b style="display:block;margin-top:14px">Who went through each round</b>';
     if(!rounds.length) h+='<p class="tiny">No rounds have been played yet.</p>';
     rounds.forEach(function(r){
-      var need=Math.ceil(r.total*0.8);
-      h+='<div class="rnd"><h3>'+esc(LV_NAMES[r.level]||r.level)+' round<span class="lvtag">'+need+'/'+r.total+' to win</span></h3>';
+      var tagTxt = r.decider ? 'highest score wins' : (r.pass_mark+'/'+r.total+' to go through');
+      h+='<div class="rnd"><h3>'+esc(rn(r.level))+rpill(r.level)+'<span class="lvtag">'+tagTxt+'</span></h3>';
       if(r.winners && r.winners.length){
         h+='<table><tbody>';
-        r.winners.forEach(function(w){ h+='<tr><td>'+esc(w.name)+'</td><td class="n"><b>'+w.score+'</b></td></tr>'; });
+        r.winners.forEach(function(w){ h+='<tr><td>'+esc(w.name)+(r.decider&&w.ms!=null?' <span class="tiny">('+(w.ms/1000).toFixed(1)+'s total on correct)</span>':'')+'</td><td class="n"><b>'+w.score+'</b></td></tr>'; });
         h+='</tbody></table>';
-      } else h+='<p class="tiny" style="margin:0">Nobody reached the winning score.</p>';
+      } else h+='<p class="tiny" style="margin:0">Nobody reached the pass mark.</p>';
       h+='<p class="tiny" style="margin:6px 0 0">'+r.players+' player'+(r.players===1?'':'s')+' took part</p></div>';
     });
     $('ovBody').innerHTML=h;
@@ -244,7 +251,7 @@
     var st=s.state; offset=new Date(st.server_now).getTime()-Date.now();
     var b=$('phaseBadge'); b.className='badge '+st.phase;
     b.textContent = st.phase==='lobby'?'LOBBY - WAITING TO START':(st.phase==='question'?'QUIZ LIVE':'QUIZ ENDED');
-    $('sPlayers').textContent=s.players; $('sAnswered').textContent=s.answered; $('sCorrect').textContent=s.correct;
+    $('sPlayers').textContent=s.players; $('sAnswered').textContent=s.answered; $('sCorrect').textContent=s.correct; $('sIn').textContent=s.eligible;
     var live = st.phase==='question';
     var lvlArr=s.levels||[];
     if(selLevel===null || (st.phase!==lastPhase && st.phase!=='lobby')) selLevel=st.level;
@@ -254,9 +261,9 @@
       lastPhase=st.phase;
     }
     drawLevels(lvlArr, st);
-    $('qCounter').textContent = live ? ((LV_NAMES[st.level]||st.level)+' - Question '+(st.q_index+1)+' of '+st.total) : (st.phase==='ended'?'Round finished':((LV_NAMES[selLevel]||selLevel||'')+' - '+levelTotal(lvlArr,selLevel)+' questions ready'));
+    $('qCounter').textContent = live ? (rn(st.level)+' - Question '+(st.q_index+1)+' of '+st.total) : (st.phase==='ended'?'Round finished':(rn(selLevel||'')+' - '+levelTotal(lvlArr,selLevel)+' questions ready'));
     if(live && s.question){
-      $('qLabel').textContent=(LV_NAMES[st.level]||st.level)+' round - Question '+(st.q_index+1)+' of '+st.total+' (host view - correct answer highlighted)';
+      $('qLabel').textContent=rn(st.level)+' - Question '+(st.q_index+1)+' of '+st.total+' (host view - correct answer highlighted)';
       $('qText').textContent=s.question.question;
       var h=''; s.question.options.forEach(function(o,i){ h+='<li class="'+(i===s.question.correct?'ok':'')+'">'+esc(o)+'</li>'; });
       $('qOpts').innerHTML=h;
@@ -273,7 +280,7 @@
     var selInfo=lvlArr.filter(function(l){return l.level===selLevel;})[0];
     $('btnStart').classList.toggle('hidden', st.phase!=='lobby');
     $('btnStart').disabled = !selInfo || selInfo.played;
-    $('btnStart').textContent = 'START '+(LV_NAMES[selLevel]||'').toUpperCase()+' ROUND';
+    $('btnStart').textContent = 'START ROUND '+((ROUNDS[selLevel]||{}).n||'')+': '+((ROUNDS[selLevel]||{}).title||'').toUpperCase();
     var anyLeft=lvlArr.some(function(l){return !l.played;});
     $('btnNextRound').classList.toggle('hidden', st.phase!=='ended');
     $('btnNextRound').disabled = !selInfo || selInfo.played;
@@ -290,12 +297,21 @@
     // winners / leaderboard
     var ended = st.phase==='ended';
     var rows = ended ? s.winners : s.top;
-    $('winTitle').textContent = ended ? ((LV_NAMES[st.level]||st.level)+' round winners (at least '+s.threshold+' out of '+st.total+' right)') : 'This round so far (top 10)';
+    var R=ROUNDS[st.level]||{n:'',title:''};
+    var nextR=ROUNDS[st.level==='easy'?'medium':(st.level==='medium'?'hard':'')];
+    $('winTitle').textContent = ended ? (rn(st.level)+(s.decider?' - decider result (highest score wins)':' - went through (at least '+s.threshold+' out of '+st.total+' right)')) : 'This round so far (top 10)';
     var banner=$('winBanner');
-    if(ended){ banner.classList.remove('hidden'); banner.textContent = s.winners.length+' WINNER'+(s.winners.length===1?'':'S'); } else banner.classList.add('hidden');
+    if(ended){
+      banner.classList.remove('hidden');
+      var nw=s.winners.length;
+      if(s.decider) banner.textContent = nw+' WINNER'+(nw===1?'':'S');
+      else banner.textContent = nw+' THROUGH TO ROUND '+(nextR?nextR.n:'NEXT')+(nextR?': '+nextR.title.toUpperCase():'');
+    } else banner.classList.add('hidden');
+    var rows = ended ? s.winners : s.top;
     var t=''; rows.forEach(function(r){ t+='<tr><td>'+esc(r.name)+'</td><td class="n"><b>'+r.score+'</b></td></tr>'; });
-    $('winRows').innerHTML = t || '<tr><td colspan="2" class="tiny">'+(ended?'Nobody reached the winning score.':'Scores appear after the first question.')+'</td></tr>';
-    $('winNote').textContent = ended ? 'These players saw the green WINNER screen on their phones.' : '';
+    $('winRows').innerHTML = t || '<tr><td colspan="2" class="tiny">'+(ended?'Nobody reached the pass mark.':'Scores appear after the first question.')+'</td></tr>';
+    $('winNote').textContent = ended ? (s.decider ? 'Ties share the win. The overall standings show who answered fastest.' : 'Everyone else is now blocked from the next round. They saw a "thanks for playing" screen.') : '';
+    $('sInLbl').textContent = (st.phase==='lobby' || st.phase==='ended') && ROUNDS[st.level] && st.level!=='easy' ? 'Allowed in this round' : 'Still in';
     drawTimer();
   }
   function pickUnplayed(arr, pref){
@@ -309,11 +325,12 @@
     order.forEach(function(k){
       var l=arr.filter(function(x){return x.level===k;})[0];
       var dis=!l || l.played, sub = !l ? 'Coming soon' : (l.played ? 'Played' : l.total+' questions');
-      h+='<button type="button" class="lv'+(k===selLevel&&!dis?' sel':'')+'" data-lv="'+k+'"'+(dis?' disabled':'')+'>'+LV_NAMES[k]+'<small>'+sub+'</small></button>';
+      var R=ROUNDS[k];
+      h+='<button type="button" class="lv'+(k===selLevel&&!dis?' sel':'')+'" data-lv="'+k+'"'+(dis?' disabled':'')+'>Round '+R.n+'<br>'+R.title+'<small>'+R.pill+' &middot; '+sub+'</small></button>';
     });
     $('lvBtns').innerHTML=h;
-    $('lvTitle').textContent = st.phase==='ended' ? 'Pick the next round' : 'Choose a level';
-    $('lvNote').textContent = st.phase==='ended' ? 'Press SET UP NEXT ROUND, then START when the room is ready.' : 'Each level can be played once per game. Winners need 80% right in a round.';
+    $('lvTitle').textContent = st.phase==='ended' ? 'Pick the next round' : 'Choose the round';
+    $('lvNote').textContent = (ROUNDS[selLevel]?ROUNDS[selLevel].expect+'. ':'') + (st.phase==='ended' ? 'Press SET UP NEXT ROUND, then START when the room is ready. Only players who won the last round can play it.' : 'Rounds 1 and 2: 60% right to go through. Round 3: highest score wins.');
   }
   $('lvBtns').addEventListener('click',function(e){
     var b=e.target.closest?e.target.closest('button.lv'):null;
