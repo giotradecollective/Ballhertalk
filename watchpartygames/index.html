@@ -234,7 +234,7 @@
     'There are <b>three rounds</b>, started one at a time by the host: <b>Round 1 The Warm-Up</b> (Easy, 10 questions), <b>Round 2 The Heat Is On</b> (Medium, 12 questions) and <b>Round 3 The Decider</b> (Hard, 6 questions).',
     'Each question appears on every phone at the same time. You have <b>13 seconds</b> to tap one answer. No tap means no point.',
     'Your <b>first tap is your answer</b> and it is final. You cannot change it.',
-    'Every correct answer is <b>1 point</b>. When the timer ends your screen flashes <b>green for correct</b> or <b>red for wrong</b> and shows the right answer. Your phone may vibrate too.',
+    'Every correct answer is <b>1 point</b>. When the timer ends your screen flashes <b>green for correct</b> or <b>red for wrong</b> and shows the answer you picked. The right answer is not shown. Your phone may vibrate too.',
     'To go through Rounds 1 and 2 you need <b>60% right</b>: 6 out of 10 in Round 1 and 8 out of 12 in Round 2. If you miss the mark you are <b>blocked from the next round</b>, but you can keep following on the big screen.',
     'In <b>Round 3 the highest score wins</b>. If players tie on the top score, they share the win. Winners get a green WINNER screen: show it to the BallHerTalk team.',
     '<b>Join before Round 1 starts.</b> You can only play a round if you qualified through the ones before it, so late joiners cannot jump into Round 2 or 3.',
@@ -495,7 +495,7 @@
     var lead=ok?('Nice one, '+esc(player.first)+'.'):(res.answered?'Not this time.':'No answer was submitted.');
     var rows='';
     if(ok){ rows='<div class="r"><span>Your answer</span><b>'+esc(right)+'</b></div>'; }
-    else{ if(res.answered) rows+='<div class="r"><span>Your answer</span><b>'+esc(mine)+'</b></div>'; rows+='<div class="r"><span>Correct answer</span><b>'+esc(right)+'</b></div>'; }
+    else{ if(res.answered) rows+='<div class="r"><span>Your answer</span><b>'+esc(mine)+'</b></div>'; }  // wrong answers: the right answer is deliberately not shown
     for(i=0;i<q.total;i++) h+='<i class="'+(i<=q.idx?'on':'')+'"></i>';
     f.className='flash '+(ok?'good':'bad')+' on';
     f.innerHTML='<div class="top"><div class="chip">Question '+(q.idx+1)+' of '+q.total+'</div><h2>'+title+'</h2><p>'+lead+'</p></div>'+
