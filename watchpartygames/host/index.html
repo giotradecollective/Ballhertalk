@@ -42,6 +42,10 @@
   button{font:inherit;font-weight:600;border:2px solid var(--ink);border-radius:8px;padding:14px 18px;cursor:pointer;color:#fff;background:var(--ink);transition:opacity .2s,transform .2s}
   button:hover:not(:disabled){transform:translateY(-1px)}
   button:disabled{opacity:.3;cursor:not-allowed}
+  /* locked buttons look clearly grey; Next turns solid black again the moment it unlocks */
+  #btnNext,#btnEnd,#btnClose,#btnStart,#btnNextRound{transition:background .3s,color .3s,border-color .3s}
+  #btnNext:disabled,#btnEnd:disabled,#btnClose:disabled,#btnStart:disabled,#btnNextRound:disabled{background:#d3d8df!important;border-color:#d3d8df!important;color:#8793a2!important;opacity:1;cursor:not-allowed;transform:none!important}
+  #btnNext:not(:disabled){background:#111!important;border-color:#111!important;color:#fff!important}
   button.big{font-size:1.05rem;padding:17px;width:100%}
   button.go{background:var(--ink)}button.warn,button.soft{background:#fff;color:var(--ink)}
   .badge{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:600;font-size:.8rem;border:1px solid var(--ink);background:#fff;color:var(--ink)}
