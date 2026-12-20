@@ -128,7 +128,7 @@
     <h2>Game rules</h2>
     <ol>
       <li>There are up to three rounds: <b>The Warm-Up</b> (Easy), <b>The Heat Is On</b> (Medium) and <b>The Decider</b> (Hard). The host starts each one.</li>
-      <li>Each question shows on your phone for <b>15 seconds</b>. Tap one answer before the timer runs out.</li>
+      <li>Each question shows on your phone for <b>13 seconds</b>. Tap one answer before the timer runs out.</li>
       <li>Your <b>first tap is your answer</b>. Once you tap, it is locked in.</li>
       <li>A correct answer earns 1 point.</li>
       <li>To go through a round you need <b>60% right</b>. Players who do not go through are <b>blocked from the next round</b>.</li>
@@ -228,6 +228,14 @@
     for(k=0;k<a.length;k++){ if(k%2===0){ for(x=0;x<a[k];x+=60){ setTimeout(iosTap,t+x); } } t+=a[k]; }
   }
   function esc(s){ var d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+  /* rpc with a hard timeout, so one hung request on a weak network can never freeze a phone */
+  function rpcT(fn, args, ms){
+    return new Promise(function(resolve, reject){
+      var done=false, t=setTimeout(function(){ if(!done){ done=true; reject(new Error('timeout')); } }, ms||6000);
+      sb.rpc(fn, args||{}).then(function(r){ if(!done){ done=true; clearTimeout(t); resolve(r); } },
+                                function(e){ if(!done){ done=true; clearTimeout(t); reject(e); } });
+    });
+  }
 
   /* ---------- login ---------- */
   function loadPlayer(){
@@ -274,15 +282,18 @@
       sb.channel('wpg-game').on('postgres_changes',{event:'*',schema:'public',table:'wpg_game'}, function(){ refresh(); })
         .subscribe(function(status){ rtOK = (status==='SUBSCRIBED'); });
     }catch(e){}
-    var n=0;
-    setInterval(function(){ n++; if(!rtOK || n%6===0) refresh(); }, 1500);
-    refresh();
+    // Poll the game state every ~1 second on EVERY phone, whether or not realtime is connected.
+    // (Realtime can silently drop on mobile networks, so it is only used as a speed-up.)
+    (function loop(){ refresh(); setTimeout(loop, 800 + Math.random()*400); })();
+    window.addEventListener('online', refresh);
+    window.addEventListener('focus', refresh);
+    window.addEventListener('pageshow', refresh);
   }
 
   function refresh(){
     if(polling) { pendingRefresh = true; return; }
     polling = true;
-    sb.rpc('wpg_state').then(function(r){
+    rpcT('wpg_state', {}, 3500).then(function(r){
       polling=false;
       if(r.error || !r.data) return;
       onState(r.data);
@@ -321,7 +332,7 @@
     $('lobbyTitle').textContent = level==='easy' ? "You're in!" : "You're through!";
     $('lobbySub').innerHTML = level==='easy' ? 'Waiting for the host to start Round 1.<br>Keep this screen open.' : 'Waiting for the host to start Round '+R.n+'.<br>Keep this screen open.';
     show('sLobby');
-    sb.rpc('wpg_my_status',{p_player:player.id}).then(function(r){
+    rpcT('wpg_my_status',{p_player:player.id}, 6000).then(function(r){
       if(shown!==lk) return;
       if(r.data && r.data.eligible===false){ outLevel=level; showOut(level); }
     }, function(){});
@@ -329,7 +340,7 @@
 
   /* ---------- questions ---------- */
   function loadQuestion(s, key){
-    sb.rpc('wpg_get_question',{p_player:player.id}).then(function(r){
+    rpcT('wpg_get_question',{p_player:player.id}, 4500).then(function(r){
       if(shown!==key) return;                       // moved on already
       if(r.error || !r.data){ shown=null; return; } // try again on next refresh
       var q=r.data;
@@ -338,7 +349,7 @@
                options:q.options, locked:q.my_choice!==null && q.my_choice!==undefined, choice:q.my_choice, resultDone:false, total:s.total };
       renderQuestion(q, s.total);
       startTick();
-    });
+    }, function(){ if(shown===key) shown=null; }); // timeout or network error: try again on the next refresh
   }
 
   function renderQuestion(q, total){
@@ -369,7 +380,7 @@
     if(nowServer() > qState.closesAt + 2000){ $('lockNote').textContent='Too late!'; return; }
     qState.locked=true; qState.choice=i; markLocked(i); vibrate(30);
     var qi=qState.idx;
-    sb.rpc('wpg_answer',{p_player:player.id,p_q_idx:qi,p_choice:i}).then(function(r){
+    rpcT('wpg_answer',{p_player:player.id,p_q_idx:qi,p_choice:i}, 8000).then(function(r){
       if(r.error || !r.data || !r.data.ok){
         if(qState && qState.idx===qi){
           if(r.data && r.data.reason==='late'){ $('lockNote').textContent='Too late - answer not counted'; }
@@ -401,7 +412,7 @@
   }
 
   function fetchResult(idx, attempt){
-    sb.rpc('wpg_my_result',{p_player:player.id,p_q_idx:idx}).then(function(r){
+    rpcT('wpg_my_result',{p_player:player.id,p_q_idx:idx}, 6000).then(function(r){
       if(!qState || qState.idx!==idx) return;
       if(r.error || !r.data){
         if(attempt<20) setTimeout(function(){ fetchResult(idx, attempt+1); }, 400);
@@ -436,7 +447,7 @@
   /* ---------- end of quiz ---------- */
   function showFinal(attempt){
     attempt=attempt||0;
-    sb.rpc('wpg_final',{p_player:player.id}).then(function(r){
+    rpcT('wpg_final',{p_player:player.id}, 6000).then(function(r){
       if(shown!=='ended') return;
       if(r.error || !r.data){ if(attempt<20) setTimeout(function(){ showFinal(attempt+1); }, 500); return; }
       var d=r.data, R=ROUNDS[d.level]||ROUNDS.easy, nxt=ROUNDS[d.level==='easy'?'medium':(d.level==='medium'?'hard':'')];
@@ -457,7 +468,7 @@
           : 'You got <b>'+d.score+' out of '+d.total+'</b> right.<br>You needed '+d.pass_mark+' to go through to Round '+(nxt?nxt.n:'')+'. You are out of the next round, but see you at the next watch party!';
         show('sFinal');
       }
-    });
+    }, function(){ if(attempt<20) setTimeout(function(){ showFinal(attempt+1); }, 700); });
   }
 
   function confetti(){
