@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>Quiz Control | BallHerTalk</title>
-<meta name="robots" content="noindex, nofollow"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<title>Watch Party Games | BallHerTalk</title>
+<meta name="robots" content="noindex"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root{--navy:#0a1628;--navy-light:#1a365d;--white:#fff;--off:#f7f9fc;--g100:#e8eef5;--g200:#c5d0de;--g300:#8a9bb0;--g400:#5a6b7d;--g500:#3d4a5c;
     --pink:#F0A8BC;--pink-deep:#B93F62;--green:#15803d;--red:#b42318;
@@ -24,326 +24,462 @@
   .powered{flex:0 0 auto;text-align:center;padding:14px 12px calc(14px + env(safe-area-inset-bottom));font-size:.74rem;color:var(--g300);letter-spacing:.03em}
   .powered a{color:inherit;text-decoration:none}.powered b{color:var(--navy);font-weight:700}.powered span{color:var(--g400)}
 
-  :root{--ink:#0d1117}
-  body{background:#fff}
-  body::after{opacity:.4}
-  .wrap{max-width:780px;margin:0 auto;padding:20px 16px;width:100%;flex:1}
-  header{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--g100)}
-  header img{width:76px;height:76px;object-fit:contain}
-  h1{font-size:1.7rem;margin:0;color:var(--ink)}
-  .sub{color:var(--g400);font-size:.95rem}
-  .card{background:#fff;border:1px solid var(--g200);border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:var(--sh-md)}
-  .row{display:flex;gap:10px;flex-wrap:wrap}
-  .stat{flex:1 1 110px;border:1px solid var(--g200);border-radius:10px;padding:10px 12px;background:var(--off)}
-  .stat b{display:block;font-family:var(--font-display);font-size:2rem;line-height:1.1;color:var(--ink)}
-  .stat span{font-size:.78rem;color:var(--g400);font-weight:500}
-  input{font:inherit;font-size:1.05rem;padding:13px 14px;border:1px solid var(--g200);border-radius:8px;width:100%;background:#fff}
-  input:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 3px rgba(240,168,188,.45)}
-  button{font:inherit;font-weight:600;border:2px solid var(--ink);border-radius:8px;padding:14px 18px;cursor:pointer;color:#fff;background:var(--ink);transition:opacity .2s,transform .2s}
-  button:hover:not(:disabled){transform:translateY(-1px)}
-  button:disabled{opacity:.3;cursor:not-allowed}
-  button.big{font-size:1.05rem;padding:17px;width:100%}
-  button.go{background:var(--ink)}button.warn,button.soft{background:#fff;color:var(--ink)}
-  .badge{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:600;font-size:.8rem;border:1px solid var(--ink);background:#fff;color:var(--ink)}
-  .badge.question{background:var(--ink);color:#fff}.badge.ended{border-style:dashed}
-  .qtext{font-family:var(--font-display);font-size:1.35rem;font-weight:600;margin:10px 0;line-height:1.35;color:var(--ink)}
-  ol.opts{list-style:upper-alpha;padding-left:28px;margin:0}
-  ol.opts li{padding:7px 10px;border:1px solid var(--g100);border-radius:8px;margin:6px 0;font-weight:500}
-  ol.opts li.ok{background:var(--ink);color:#fff;border-color:var(--ink)}
-  .timer{font-size:2.2rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
-  .err{color:var(--ink);font-weight:600;min-height:1.3em;margin:8px 0 0}
-  table{width:100%;border-collapse:collapse}
-  td,th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--g100)}
-  td.n,th.n{text-align:right;width:70px}
-  .winner-banner{background:var(--ink);color:#fff;border-radius:10px;padding:14px;text-align:center;font-weight:700;font-size:1.15rem;margin-bottom:10px}
-  .lvls{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
-  button.lv{flex:1 1 30%;padding:12px 8px;font-size:.95rem;background:#fff;color:var(--ink);line-height:1.25}
-  button.lv small{display:block;font-weight:500;font-size:.72rem;opacity:.75}
-  button.lv.sel{background:var(--ink);color:#fff}
-  button.lv:disabled{opacity:.35}
-  .rnd{border:1px solid var(--g200);border-radius:10px;padding:10px 12px;margin:10px 0;background:var(--off)}
-  .rnd h3{margin:0 0 6px;font-size:1rem;color:var(--ink)}
-  .lvtag{display:inline-block;font-size:.72rem;font-weight:700;border:1px solid var(--ink);border-radius:999px;padding:2px 9px;margin-left:6px;text-transform:uppercase}
-  .hidden{display:none}
-  .tiny{font-size:.8rem;color:var(--g400)}
+  .screen{display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px;text-align:center}
+  .screen.on{display:flex;flex:1}
+  .logo{width:min(54vw,210px);height:auto;margin-bottom:8px}
+  h1{font-size:2rem;line-height:1.15;margin:8px 0 6px}
+  p.sub{color:var(--g400);margin:0 0 22px;font-size:1rem}
+  .script{font-family:var(--script);font-size:2.3rem;line-height:1.1;color:var(--pink-deep);margin:6px 0 0}
+  form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid var(--g100);border-radius:12px;padding:22px;box-shadow:var(--sh-lg);text-align:left}
+  input{width:100%;font:inherit;font-size:1rem;padding:13px 14px;border:1px solid var(--g200);border-radius:8px;background:#fff;color:var(--navy);transition:border-color .2s,box-shadow .2s}
+  input::placeholder{color:var(--g300)}
+  input:focus{outline:0;border-color:var(--navy);box-shadow:0 0 0 3px rgba(240,168,188,.45)}
+  button.primary{font:inherit;font-weight:600;font-size:1rem;padding:14px 18px;border:2px solid var(--navy);border-radius:8px;background:var(--navy);color:#fff;cursor:pointer;transition:background .25s,transform .25s}
+  button.primary:hover{background:var(--navy-light);transform:translateY(-1px)}
+  button.primary:disabled{opacity:.55}
+  .err{color:var(--red);min-height:1.3em;font-size:.92rem;margin:0}
+  .pill{display:inline-block;background:#fff;border:1px solid var(--g200);border-radius:999px;padding:6px 16px;font-size:.9rem;font-weight:600;color:var(--navy);margin-bottom:12px;box-shadow:var(--sh-sm)}
+  .lvpill{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--navy);color:var(--navy);border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:middle;background:#fff}
+  .rbanner{width:100%;max-width:380px;text-align:center;margin:0 0 14px}
+  .rbanner .rn{font-size:.78rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--pink-deep)}
+  .rbanner .rt{font-family:var(--font-display);font-size:1.55rem;font-weight:700;color:var(--navy);line-height:1.2;margin:4px 0 2px}
+  .rbanner .rx{color:var(--g400);font-size:.92rem;margin:6px 0 0}
+  .rules{width:100%;max-width:380px;text-align:left;background:#fff;border:1px solid var(--g100);border-radius:12px;padding:18px 20px;margin:6px 0 0;box-shadow:var(--sh-md)}
+  .rules h2{margin:0 0 10px;font-size:1.15rem}
+  .rules ol{margin:0;padding-left:20px;color:var(--g500);font-size:.95rem;line-height:1.5}
+  .rules li{margin:0 0 7px}.rules li b{color:var(--navy)}
+  .rules .final{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--navy);color:#fff;font-weight:600;font-size:.92rem;text-align:center}
+  .pulse{width:16px;height:16px;border-radius:50%;background:var(--pink);margin:22px auto 0;animation:ripple 1.6s ease-out infinite}
+  @keyframes ripple{0%{box-shadow:0 0 0 0 rgba(240,168,188,.8)}100%{box-shadow:0 0 0 28px rgba(240,168,188,0)}}
+  .linkbtn{background:none;border:0;color:var(--g400);text-decoration:underline;text-underline-offset:3px;font:inherit;margin-top:22px;cursor:pointer}
+
+  /* question */
+  #sQuestion{justify-content:flex-start;padding-top:16px}
+  .timepill{background:#fff;border:1px solid var(--g200);border-radius:999px;padding:7px 18px;font-size:.92rem;font-weight:500;color:var(--g500);box-shadow:var(--sh-sm)}
+  .timepill b{font-variant-numeric:tabular-nums;font-weight:700;color:var(--navy);min-width:1.4em;display:inline-block}
+  .medallion{width:104px;height:104px;margin:16px 0 4px;display:grid;place-items:center}
+  .medallion img{width:100%;height:100%;object-fit:contain;display:block}
+  #sQuestion .script{margin:0 0 16px}
+  .qmeta{width:100%;max-width:520px;text-align:left;font-weight:600;font-size:.85rem;color:var(--g400)}
+  .bar{width:100%;max-width:520px;height:6px;border-radius:99px;background:var(--g100);overflow:hidden;margin:8px 0 18px}
+  .bar>i{display:block;height:100%;width:100%;background:var(--navy);transform-origin:left;transition:transform .1s linear}
+  .qtext{font-family:var(--font-display);font-weight:600;font-size:1.45rem;line-height:1.3;color:var(--navy);margin:0 0 18px;max-width:520px}
+  .opts{width:100%;max-width:520px;display:grid;gap:10px}
+  .opt{font:inherit;font-size:1.05rem;font-weight:500;text-align:left;display:flex;gap:12px;align-items:center;padding:14px 16px;border:1px solid var(--g200);border-radius:12px;background:#fff;color:var(--navy);cursor:pointer;box-shadow:var(--sh-sm);transition:border-color .2s,box-shadow .2s,transform .2s}
+  .opt b{flex:0 0 32px;height:32px;border-radius:50%;background:var(--g100);color:var(--navy);display:grid;place-items:center;font-size:.92rem;font-weight:700}
+  .opt:active{transform:scale(.985)}
+  .opt.sel{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:var(--sh-md)}
+  .opt.sel b{background:var(--pink);color:var(--navy)}
+  .opts.locked .opt{pointer-events:none;opacity:.55}
+  .opts.locked .opt.sel{opacity:1}
+  .locknote{min-height:1.5em;margin:14px 0 0;font-weight:600;color:var(--navy)}
+
+  /* result + winner screens */
+  .flash{position:fixed;inset:0;display:none;flex-direction:column;background:#fff;z-index:10;color:var(--navy);text-align:left}
+  .flash.on{display:flex}
+  .flash .top{flex:1 1 auto;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(28px + env(safe-area-inset-top)) 26px 44px;color:#fff;position:relative;overflow:hidden}
+  .flash .top::before{content:"";position:absolute;width:520px;height:520px;right:-240px;top:-200px;border-radius:50%;border:2px solid rgba(255,255,255,.22)}
+  .flash .top::after{content:"";position:absolute;width:420px;height:420px;left:-210px;top:-120px;border-radius:50%;border:2px solid var(--pink);opacity:.6}
+  .flash .top>*{position:relative}
+  .flash.good .top{background:var(--green)}.flash.bad .top{background:var(--red)}.flash.win .top{background:var(--navy)}
+  .flash .chip{align-self:flex-start;font-size:.82rem;font-weight:600;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);margin-bottom:18px}
+  .flash h2{font-family:var(--font-display);color:#fff;font-weight:700;font-size:clamp(3rem,16vw,5rem);line-height:1;margin:0;letter-spacing:-.01em}
+  .flash .top p{font-size:1.15rem;margin:14px 0 0;opacity:.95}
+  .flash .sheet{flex:0 0 auto;background:#fff;border-radius:20px 20px 0 0;margin-top:-22px;padding:8px 26px calc(14px + env(safe-area-inset-bottom));position:relative;box-shadow:0 -8px 24px rgba(10,22,40,.08)}
+  .flash .r{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:16px 0;border-bottom:1px solid var(--g100)}
+  .flash .r span{color:var(--g400);font-size:.9rem;flex:0 0 auto}
+  .flash .r b{text-align:right;font-weight:600;font-size:1.05rem;color:var(--navy)}
+  .flash .segs{display:flex;gap:4px;margin:20px 0 14px}
+  .flash .segs i{flex:1;height:6px;border-radius:9px;background:var(--g100)}
+  .flash .segs i.on{background:var(--navy)}
+  .flash .next{color:var(--g400);font-size:.95rem}
+  .flash .score{display:flex;align-items:baseline;gap:12px;padding:18px 0 14px;border-bottom:1px solid var(--g100);margin-bottom:14px}
+  .flash .score b{font-family:var(--font-display);font-size:3.6rem;line-height:1;color:var(--navy)}
+  .flash .score span{color:var(--g400)}
+  .flash .pw{text-align:center;margin-top:18px;font-size:.72rem;letter-spacing:.03em;color:var(--g300)}
+  .flash .pw a{color:inherit;text-decoration:none}.flash .pw b{color:var(--navy);font-weight:700}
+  .confetti{display:none}
+  @media (prefers-reduced-motion:reduce){.pulse{animation:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <img src="../logo.png?v=2" alt="BallHerTalk">
-    <div><h1>Quiz Control</h1><div class="sub">Watch Party Games</div></div>
-  </header>
 
-  <div class="card" id="gate">
-    <p style="margin-top:0"><b>Host PIN</b></p>
-    <input id="pin" type="password" autocomplete="off" autocapitalize="characters" placeholder="Enter PIN">
-    <p class="err" id="gateErr"></p>
-    <button class="big" id="pinBtn" type="button">Open controls</button>
+<section class="screen on" id="sLogin">
+  <img class="logo" src="logo.png?v=2" alt="BallHerTalk">
+  <h1>Watch Party Games</h1>
+  <p class="sub">Join the live quiz. Enter your details to get in.</p>
+  <form id="loginForm" autocomplete="on" novalidate>
+    <input id="fFirst" name="given-name" autocomplete="given-name" placeholder="Name" maxlength="60" required>
+    <input id="fLast" name="family-name" autocomplete="family-name" placeholder="Surname" maxlength="60" required>
+    <input id="fEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="Email address" maxlength="200" required>
+    <button class="primary" id="joinBtn" type="submit">Join the game</button>
+    <p class="err" id="loginErr" role="alert"></p>
+  </form>
+</section>
+
+<section class="screen" id="sLobby">
+  <img class="logo" src="logo.png?v=2" alt="BallHerTalk">
+  <span class="pill" id="whoami"></span>
+  <h1 id="lobbyTitle">You're in!</h1>
+  <p class="sub" id="lobbySub">Waiting for the host to start the quiz.<br>Keep this screen open.</p>
+  <div class="rbanner" id="roundBanner"></div>
+  <div class="pulse"></div>
+  <div class="rules" id="rules">
+    <h2>Game rules</h2>
+    <ol>
+      <li>There are up to three rounds: <b>The Warm-Up</b> (Easy), <b>The Heat Is On</b> (Medium) and <b>The Decider</b> (Hard). The host starts each one.</li>
+      <li>Each question shows on your phone for <b>13 seconds</b>. Tap one answer before the timer runs out.</li>
+      <li>Your <b>first tap is your answer</b>. Once you tap, it is locked in.</li>
+      <li>A correct answer earns 1 point.</li>
+      <li>To go through a round you need <b>60% right</b>. Players who do not go through are <b>blocked from the next round</b>.</li>
+      <li>In the final round, The Decider, the highest score wins.</li>
+      <li>Keep this page open and your screen on. If you leave or lose connection, you can miss a question.</li>
+      <li>Play fair: no searching for answers and no help from others.</li>
+    </ol>
+    <p class="final">Answers are final. You cannot change an answer after you tap it.</p>
   </div>
+  <button class="linkbtn" id="switchUser" type="button">Not you? Switch player</button>
+</section>
 
-  <div id="panel" class="hidden">
-    <div class="card">
-      <div class="row" style="align-items:center;justify-content:space-between">
-        <span class="badge lobby" id="phaseBadge">LOBBY</span>
-        <span class="tiny" id="qCounter"></span>
-      </div>
-      <div class="row" style="margin-top:12px">
-        <div class="stat"><b id="sPlayers">0</b><span>Players joined</span></div>
-        <div class="stat"><b id="sAnswered">0</b><span>Answered</span></div>
-        <div class="stat"><b id="sCorrect">0</b><span>Got it right</span></div>
-        <div class="stat"><b id="sIn">0</b><span id="sInLbl">Still in</span></div>
-      </div>
-    </div>
+<section class="screen" id="sQuestion">
+  <div class="timepill">Time left: <b id="qTime">20</b>s</div>
+  <div class="medallion"><img src="logo.png?v=2" alt="BallHerTalk"></div>
+  <div class="script">Watch Party Games</div>
+  <div class="qmeta"><span id="qNum">Question 1 of 10</span></div>
+  <div class="bar"><i id="qBar"></i></div>
+  <p class="qtext" id="qText"></p>
+  <div class="opts" id="qOpts"></div>
+  <p class="locknote" id="lockNote" aria-live="polite"></p>
+</section>
 
-    <div class="card" id="qCard">
-      <div class="row" style="justify-content:space-between;align-items:center">
-        <div class="tiny" id="qLabel"></div>
-        <div class="timer" id="timer">--</div>
-      </div>
-      <p class="qtext" id="qText">The quiz has not started. Players are waiting in the lobby.</p>
-      <ol class="opts" id="qOpts"></ol>
-      <div id="fastestBox" class="hidden" style="margin-top:12px"><b>Fastest correct:</b> <span id="fastest"></span></div>
-    </div>
+<section class="screen" id="sOut">
+  <img class="logo" src="logo.png?v=2" alt="BallHerTalk">
+  <h1 id="outTitle">Thanks for playing!</h1>
+  <div class="rbanner" id="outBanner"></div>
+  <p class="sub" id="outSub"></p>
+</section>
 
-    <div class="card" id="lvCard">
-      <b id="lvTitle">Choose a level</b>
-      <div class="lvls" id="lvBtns"></div>
-      <p class="tiny" id="lvNote"></p>
-    </div>
+<section class="screen" id="sWait">
+  <div class="pulse"></div>
+  <h1 id="waitTitle">Next question coming up</h1>
+  <p class="sub" id="waitSub">Get ready!</p>
+</section>
 
-    <div class="card">
-      <button class="big go" id="btnStart" type="button">START QUIZ</button>
-      <button class="big go" id="btnNextRound" type="button" style="margin-top:10px">SET UP NEXT ROUND</button>
-      <div class="row" style="margin-top:10px">
-        <button class="big" id="btnNext" type="button" style="flex:1 1 200px">NEXT QUESTION</button>
-        <button class="big soft" id="btnClose" type="button" style="flex:1 1 200px">CLOSE ANSWERS NOW</button>
-      </div>
-      <button class="big warn" id="btnEnd" type="button" style="margin-top:10px">END QUIZ &amp; REVEAL WINNERS</button>
-      <p class="err" id="actErr"></p>
-      <p class="tiny">Tip: results appear on phones about 2 seconds after a question closes, so wait about 7 seconds before pressing Next. Players who do not win a round are blocked from the next one.</p>
-    </div>
+<section class="screen final" id="sFinal">
+  <img class="logo" src="logo.png?v=2" alt="BallHerTalk">
+  <h1 id="finalTitle">Thanks for playing!</h1>
+  <p class="sub" id="finalSub"></p>
+</section>
 
-    <div class="card" id="winCard">
-      <div class="winner-banner hidden" id="winBanner"></div>
-      <b id="winTitle">Leaderboard</b>
-      <table><thead><tr><th>Player</th><th class="n">Score</th></tr></thead><tbody id="winRows"></tbody></table>
-      <p class="tiny" id="winNote"></p>
-    </div>
-
-    <div class="card" id="ovCard">
-      <div class="row" style="justify-content:space-between;align-items:center">
-        <b>Current standings (running total of all rounds)</b>
-        <button class="soft" id="btnOverall" type="button" style="padding:8px 12px;font-size:.85rem">Hide</button>
-      </div>
-      <div id="ovBody" style="margin-top:12px"><p class="tiny">Loading standings...</p></div>
-    </div>
-
-    <div class="card">
-      <button class="soft" id="btnReset" type="button">Reset game (clears all answers, back to lobby)</button>
-    </div>
-  </div>
-</div>
 <footer class="powered"><a href="https://giotradegroup.co.za" target="_blank" rel="noopener">Powered by <b>GIOTRADE</b> <span>TECHNOLOGIES&reg;</span></a></footer>
 
+<div class="flash" id="flash" role="alert" aria-live="assertive"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (function(){
   'use strict';
-  var URL_='https://betoucohxzgsibocoqnb.supabase.co';
-  var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJldG91Y29oeHpnc2lib2NvcW5iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1MTM3MTAsImV4cCI6MjExMDA4OTcxMH0.5bkS73wQTbJDdBXGDM_s5y-8cGZKTwNQQdQDV-XuK2c';
-  var $=function(i){return document.getElementById(i);};
-  var pin=null, status=null, offset=0, busy=false, timerH=null, selLevel=null, lastPhase=null, ovOpen=true, ovBusy=false, pollN=0;
+  var SUPABASE_URL = 'https://betoucohxzgsibocoqnb.supabase.co';
+  var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJldG91Y29oeHpnc2lib2NvcW5iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1MTM3MTAsImV4cCI6MjExMDA4OTcxMH0.5bkS73wQTbJDdBXGDM_s5y-8cGZKTwNQQdQDV-XuK2c';
+  var STORE = 'bht_wpg_player';
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:false}});
+
+  var $ = function(id){ return document.getElementById(id); };
+  var PW='<div class="pw"><a href="https://giotradegroup.co.za" target="_blank" rel="noopener">Powered by <b>GIOTRADE</b> TECHNOLOGIES&reg;</a></div>';
+  var player = null;        // {id, first, last}
+  var offset = 0;           // server time - local time (ms)
+  var rtOK = false;
+  var shown = null;         // key of what is on screen, e.g. "q3", "lobby", "ended"
+  var qState = null;        // current question {idx, closesAt, locked, choice, options, resultTimer}
+  var tickTimer = null;
+  var polling = false;
+  var wakeLock = null;
+
   var ROUNDS={
-    easy:{n:1,title:'The Warm-Up',pill:'Easy',expect:'Friendly mix of Bafana, PSL and Pirates, plus 2 easy history questions'},
-    medium:{n:2,title:'The Heat Is On',pill:'Medium',expect:'Tougher trophies, coaches and CAF runs, plus 2 easy history questions'},
-    hard:{n:3,title:'The Decider',pill:'Hard',expect:'Short and sharp. Highest score wins'}
+    easy:{n:1,title:'The Warm-Up',pill:'Easy',expect:'A friendly mix of Bafana, PSL and Pirates questions, with two history questions at the end.'},
+    medium:{n:2,title:'The Heat Is On',pill:'Medium',expect:'Tougher questions on trophies, coaches and Pirates in Africa, with two history questions at the end.'},
+    hard:{n:3,title:'The Decider',pill:'Hard',expect:'Six sharp questions. The highest score takes the win.'}
   };
-  function rn(l){ var r=ROUNDS[l]; return r?('Round '+r.n+': '+r.title):l; }
-  function rpill(l){ var r=ROUNDS[l]; return r?'<span class="lvtag">'+r.pill+'</span>':''; }
-  var LV_NAMES={easy:'Round 1',medium:'Round 2',hard:'Round 3'};
+  var outLevel=null;
+  function bannerHtml(level){
+    var R=ROUNDS[level]; if(!R) return '';
+    return '<div class="rn">Round '+R.n+'</div><div class="rt">'+esc(R.title)+'<span class="lvpill">'+R.pill+'</span></div><p class="rx">'+esc(R.expect)+'</p>';
+  }
+  function showOut(level){
+    var R=ROUNDS[level]||ROUNDS.easy;
+    $('outTitle').textContent='Thanks for playing!';
+    $('outBanner').innerHTML=bannerHtml(level);
+    $('outSub').innerHTML='This round is only open to players who won the round before. You are not in this one, but you can follow the action on the big screen. See you at the next watch party!';
+    clearFlash(); stopTick(); show('sOut');
+  }
+  function show(id){
+    ['sLogin','sLobby','sQuestion','sWait','sFinal','sOut'].forEach(function(s){ $(s).classList.toggle('on', s===id); });
+  }
+  function nowServer(){ return Date.now() + offset; }
+  var hapLabel=null;
+  function iosTap(){ try{
+    if(!hapLabel){ var l=document.createElement('label'); l.setAttribute('aria-hidden','true'); l.style.cssText='position:fixed;left:-99px;top:-99px;opacity:0;pointer-events:none';
+      var i=document.createElement('input'); i.type='checkbox'; i.setAttribute('switch',''); l.appendChild(i); document.body.appendChild(l); hapLabel=l; }
+    hapLabel.click(); }catch(e){} }
+  function vibrate(p){
+    try{ if(navigator.vibrate){ navigator.vibrate(p); return; } }catch(e){}
+    /* iPhone/iPad (no vibrate API): fire rapid haptic taps in the same rhythm */
+    var a=[].concat(p), t=0, k, x;
+    for(k=0;k<a.length;k++){ if(k%2===0){ for(x=0;x<a[k];x+=60){ setTimeout(iosTap,t+x); } } t+=a[k]; }
+  }
+  function esc(s){ var d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
 
-  function rpc(fn, args){
-    return fetch(URL_+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args)})
-      .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error((j&&j.message)||'Request failed'); return j; }); });
+  /* ---------- login ---------- */
+  function loadPlayer(){
+    try{ var p = JSON.parse(localStorage.getItem(STORE)||'null'); if(p && p.id) return p; }catch(e){}
+    return null;
   }
-  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+  function savePlayer(p){ try{ localStorage.setItem(STORE, JSON.stringify(p)); }catch(e){} }
 
-  function tryPin(p){
-    $('gateErr').textContent='';
-    return rpc('wpg_host_status',{p_pin:p}).then(function(s){
-      pin=p; try{sessionStorage.setItem('bht_host_pin',p);}catch(e){}
-      $('gate').classList.add('hidden'); $('panel').classList.remove('hidden');
-      render(s); loadOverall(); setInterval(poll,1000); timerH=setInterval(drawTimer,200);
-    }).catch(function(e){ $('gateErr').textContent = /Wrong PIN/i.test(e.message)?'Wrong PIN, try again.':'Could not connect: '+e.message; });
-  }
-  $('pinBtn').addEventListener('click',function(){ tryPin($('pin').value.trim()); });
-  $('pin').addEventListener('keydown',function(e){ if(e.key==='Enter') tryPin($('pin').value.trim()); });
-  try{ var saved=sessionStorage.getItem('bht_host_pin'); if(saved) tryPin(saved); }catch(e){}
-
-  function poll(){
-    if(busy) return; busy=true;
-    rpc('wpg_host_status',{p_pin:pin}).then(render).catch(function(){}).then(function(){busy=false;});
-    if(ovOpen && (++pollN%3===0)) loadOverall();
-  }
-
-  function act(a, confirmMsg, level){
-    if(confirmMsg && !confirm(confirmMsg)) return;
-    $('actErr').textContent='';
-    var args={p_pin:pin,p_action:a};
-    if(level) args.p_level=level;
-    rpc('wpg_host_action',args).then(function(){ if(a==='reset') selLevel=null; poll(); if(ovOpen) loadOverall(); })
-      .catch(function(e){ $('actErr').textContent=e.message; });
-  }
-  $('btnStart').onclick=function(){
-    act('start', selLevel?('Start '+rn(selLevel)+' now?'):null, selLevel);
-  };
-  $('btnNextRound').onclick=function(){
-    if(!selLevel){ $('actErr').textContent='Pick a level for the next round first.'; return; }
-    act('next_round', null, selLevel);
-  };
-  $('btnOverall').onclick=function(){
-    if(ovOpen){ ovOpen=false; $('ovBody').classList.add('hidden'); $('btnOverall').textContent='Show'; return; }
-    ovOpen=true; $('btnOverall').textContent='Hide'; loadOverall();
-  };
-  function loadOverall(){
-    if(ovBusy) return; ovBusy=true;
-    $('ovBody').classList.remove('hidden');
-    rpc('wpg_host_overall',{p_pin:pin}).then(drawOverall).catch(function(e){
-      $('ovBody').innerHTML='<p class="err">'+esc(e.message)+'</p>';
-    }).then(function(){ ovBusy=false; });
-  }
-  function drawOverall(o){
-    var h='', rounds=o.rounds||[], overall=o.overall||[], order=[];
-    rounds.forEach(function(r){ order.push(r.level); });
-        if(!overall.length) h+='<p class="tiny">Standings appear after the first answers come in.</p>';
-    else{
-      h+='<table><thead><tr><th>#</th><th>Player</th>';
-      order.forEach(function(l){ h+='<th class="n">R'+(ROUNDS[l]?ROUNDS[l].n:'?')+'</th>'; });
-      h+='<th class="n">Total</th></tr></thead><tbody>';
-      overall.forEach(function(p,i){
-        h+='<tr><td>'+(i+1)+'</td><td>'+esc(p.name)+'</td>';
-        order.forEach(function(l){ h+='<td class="n">'+((p.levels&&p.levels[l]!=null)?p.levels[l]:'-')+'</td>'; });
-        h+='<td class="n"><b>'+p.total+'</b></td></tr>';
-      });
-      h+='</tbody></table><p class="tiny">R1, R2, R3 = score in each round. Ranked by running total of correct answers. Updates every few seconds.</p>';
-    }
-    h+='<b style="display:block;margin-top:14px">Who went through each round</b>';
-    if(!rounds.length) h+='<p class="tiny">No rounds have been played yet.</p>';
-    rounds.forEach(function(r){
-      var tagTxt = r.decider ? 'highest score wins' : (r.pass_mark+'/'+r.total+' to go through');
-      h+='<div class="rnd"><h3>'+esc(rn(r.level))+rpill(r.level)+'<span class="lvtag">'+tagTxt+'</span></h3>';
-      if(r.winners && r.winners.length){
-        h+='<table><tbody>';
-        r.winners.forEach(function(w){ h+='<tr><td>'+esc(w.name)+(r.decider&&w.ms!=null?' <span class="tiny">('+(w.ms/1000).toFixed(1)+'s total on correct)</span>':'')+'</td><td class="n"><b>'+w.score+'</b></td></tr>'; });
-        h+='</tbody></table>';
-      } else h+='<p class="tiny" style="margin:0">Nobody reached the pass mark.</p>';
-      h+='<p class="tiny" style="margin:6px 0 0">'+r.players+' player'+(r.players===1?'':'s')+' took part</p></div>';
-    });
-    $('ovBody').innerHTML=h;
-  }
-  $('btnNext').onclick=function(){ act('next'); };
-  $('btnClose').onclick=function(){ act('close'); };
-  $('btnEnd').onclick=function(){ act('end','End the quiz now and reveal the winners to everyone?'); };
-  $('btnReset').onclick=function(){ act('reset','Reset the game? This deletes all answers and sends everyone back to the lobby.'); };
-
-  function render(s){
-    status=s;
-    var st=s.state; offset=new Date(st.server_now).getTime()-Date.now();
-    var b=$('phaseBadge'); b.className='badge '+st.phase;
-    b.textContent = st.phase==='lobby'?'LOBBY - WAITING TO START':(st.phase==='question'?'QUIZ LIVE':'QUIZ ENDED');
-    $('sPlayers').textContent=s.players; $('sAnswered').textContent=s.answered; $('sCorrect').textContent=s.correct; $('sIn').textContent=s.eligible;
-    var live = st.phase==='question';
-    var lvlArr=s.levels||[];
-    if(selLevel===null || (st.phase!==lastPhase && st.phase!=='lobby')) selLevel=st.level;
-    if(st.phase!==lastPhase){
-      if(st.phase==='lobby'||st.phase==='ended'){ var cur=lvlArr.filter(function(l){return l.level===selLevel;})[0]; if(st.phase==='ended'||!cur||cur.played) selLevel=pickUnplayed(lvlArr,st.level); }
-      if(ovOpen) loadOverall();
-      lastPhase=st.phase;
-    }
-    drawLevels(lvlArr, st);
-    $('qCounter').textContent = live ? (rn(st.level)+' - Question '+(st.q_index+1)+' of '+st.total) : (st.phase==='ended'?'Round finished':(rn(selLevel||'')+' - '+levelTotal(lvlArr,selLevel)+' questions ready'));
-    if(live && s.question){
-      $('qLabel').textContent=rn(st.level)+' - Question '+(st.q_index+1)+' of '+st.total+' (host view - correct answer highlighted)';
-      $('qText').textContent=s.question.question;
-      var h=''; s.question.options.forEach(function(o,i){ h+='<li class="'+(i===s.question.correct?'ok':'')+'">'+esc(o)+'</li>'; });
-      $('qOpts').innerHTML=h;
-      var open = new Date(st.closes_at).getTime() > nowS();
-      var f=$('fastestBox');
-      if(!open && s.fastest && s.fastest.length){ f.classList.remove('hidden'); $('fastest').textContent=s.fastest.join(', '); } else f.classList.add('hidden');
-    } else {
-      $('qLabel').textContent='';
-      $('qText').textContent = st.phase==='ended' ? 'The quiz is over.' : 'The quiz has not started. Players are waiting in the lobby.';
-      $('qOpts').innerHTML=''; $('fastestBox').classList.add('hidden');
-    }
-    var last = live && st.q_index+1>=st.total;
-    var qOpen = live && new Date(st.closes_at).getTime() > nowS();
-    var selInfo=lvlArr.filter(function(l){return l.level===selLevel;})[0];
-    $('btnStart').classList.toggle('hidden', st.phase!=='lobby');
-    $('btnStart').disabled = !selInfo || selInfo.played;
-    $('btnStart').textContent = 'START ROUND '+((ROUNDS[selLevel]||{}).n||'')+': '+((ROUNDS[selLevel]||{}).title||'').toUpperCase();
-    var anyLeft=lvlArr.some(function(l){return !l.played;});
-    $('btnNextRound').classList.toggle('hidden', st.phase!=='ended');
-    $('btnNextRound').disabled = !selInfo || selInfo.played;
-    $('btnNextRound').textContent = anyLeft ? 'SET UP NEXT ROUND' : 'ALL ROUNDS PLAYED';
-    if(!anyLeft) $('btnNextRound').disabled=true;
-    $('lvCard').classList.toggle('hidden', st.phase==='question');
-    $('btnNext').classList.toggle('hidden', !live || last);
-    $('btnClose').classList.toggle('hidden', !live);
-    $('btnClose').disabled = !qOpen;
-    $('btnEnd').classList.toggle('hidden', st.phase==='ended');
-    $('btnEnd').disabled = !live;
-    $('btnEnd').textContent = last ? 'END ROUND & REVEAL WINNERS' : 'END ROUND EARLY';
-
-    // winners / leaderboard
-    var ended = st.phase==='ended';
-    var rows = ended ? s.winners : s.top;
-    var R=ROUNDS[st.level]||{n:'',title:''};
-    var nextR=ROUNDS[st.level==='easy'?'medium':(st.level==='medium'?'hard':'')];
-    $('winTitle').textContent = ended ? (rn(st.level)+(s.decider?' - decider result (highest score wins)':' - went through (at least '+s.threshold+' out of '+st.total+' right)')) : 'This round so far (top 10)';
-    var banner=$('winBanner');
-    if(ended){
-      banner.classList.remove('hidden');
-      var nw=s.winners.length;
-      if(s.decider) banner.textContent = nw+' WINNER'+(nw===1?'':'S');
-      else banner.textContent = nw+' THROUGH TO ROUND '+(nextR?nextR.n:'NEXT')+(nextR?': '+nextR.title.toUpperCase():'');
-    } else banner.classList.add('hidden');
-    var rows = ended ? s.winners : s.top;
-    var t=''; rows.forEach(function(r){ t+='<tr><td>'+esc(r.name)+'</td><td class="n"><b>'+r.score+'</b></td></tr>'; });
-    $('winRows').innerHTML = t || '<tr><td colspan="2" class="tiny">'+(ended?'Nobody reached the pass mark.':'Scores appear after the first question.')+'</td></tr>';
-    $('winNote').textContent = ended ? (s.decider ? 'Ties share the win. The overall standings show who answered fastest.' : 'Everyone else is now blocked from the next round. They saw a "thanks for playing" screen.') : '';
-    $('sInLbl').textContent = (st.phase==='lobby' || st.phase==='ended') && ROUNDS[st.level] && st.level!=='easy' ? 'Allowed in this round' : 'Still in';
-    drawTimer();
-  }
-  function pickUnplayed(arr, pref){
-    var order=['easy','medium','hard'], i;
-    for(i=0;i<order.length;i++){ var l=arr.filter(function(x){return x.level===order[i];})[0]; if(l && !l.played) return l.level; }
-    return pref;
-  }
-  function levelTotal(arr, lv){ var l=arr.filter(function(x){return x.level===lv;})[0]; return l?l.total:0; }
-  function drawLevels(arr, st){
-    var order=['easy','medium','hard'], h='';
-    order.forEach(function(k){
-      var l=arr.filter(function(x){return x.level===k;})[0];
-      var dis=!l || l.played, sub = !l ? 'Coming soon' : (l.played ? 'Played' : l.total+' questions');
-      var R=ROUNDS[k];
-      h+='<button type="button" class="lv'+(k===selLevel&&!dis?' sel':'')+'" data-lv="'+k+'"'+(dis?' disabled':'')+'>Round '+R.n+'<br>'+R.title+'<small>'+R.pill+' &middot; '+sub+'</small></button>';
-    });
-    $('lvBtns').innerHTML=h;
-    $('lvTitle').textContent = st.phase==='ended' ? 'Pick the next round' : 'Choose the round';
-    $('lvNote').textContent = (ROUNDS[selLevel]?ROUNDS[selLevel].expect+'. ':'') + (st.phase==='ended' ? 'Press SET UP NEXT ROUND, then START when the room is ready. Only players who won the last round can play it.' : 'Rounds 1 and 2: 60% right to go through. Round 3: highest score wins.');
-  }
-  $('lvBtns').addEventListener('click',function(e){
-    var b=e.target.closest?e.target.closest('button.lv'):null;
-    if(!b||b.disabled) return;
-    selLevel=b.getAttribute('data-lv'); if(status) render(status);
+  $('loginForm').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var f=$('fFirst').value.trim(), l=$('fLast').value.trim(), e=$('fEmail').value.trim();
+    var err=$('loginErr'); err.textContent='';
+    if(!f||!l){ err.textContent='Please enter your name and surname.'; return; }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){ err.textContent='Please enter a valid email address.'; return; }
+    var btn=$('joinBtn'); btn.disabled=true; btn.textContent='Joining…';
+    sb.rpc('wpg_join',{p_email:e,p_first:f,p_surname:l}).then(function(r){
+      btn.disabled=false; btn.textContent='Join the game';
+      if(r.error){ err.textContent = (r.error.message||'Could not join').replace(/^.*?:\s*/,''); return; }
+      player = {id:r.data.player_id, first:r.data.first_name, last:r.data.surname, email:e};
+      savePlayer(player);
+      enterGame();
+    }, function(){ btn.disabled=false; btn.textContent='Join the game'; err.textContent='No connection. Please check your data or Wi-Fi and try again.'; });
   });
-  function nowS(){ return Date.now()+offset; }
-  function drawTimer(){
-    if(!status) return; var st=status.state;
-    if(st.phase!=='question'){ $('timer').textContent='--'; return; }
-    var left=Math.ceil((new Date(st.closes_at).getTime()-nowS())/1000);
-    $('timer').textContent = left>0 ? left+'s' : 'Closed';
-    $('btnClose').disabled = left<=0;
+
+  $('switchUser').addEventListener('click', function(){
+    try{ localStorage.removeItem(STORE); }catch(e){}
+    location.reload();
+  });
+
+  /* ---------- game loop ---------- */
+  function enterGame(){
+    $('whoami').textContent = player.first + ' ' + player.last;
+    show('sLobby');
+    shown = null;
+    try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){ wakeLock=w; }, function(){}); }catch(e){}
+    document.addEventListener('visibilitychange', function(){
+      if(document.visibilityState==='visible'){
+        refresh();
+        try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){ wakeLock=w; }, function(){}); }catch(e){}
+      }
+    });
+    // realtime (instant) + polling (safety net)
+    try{
+      sb.channel('wpg-game').on('postgres_changes',{event:'*',schema:'public',table:'wpg_game'}, function(){ refresh(); })
+        .subscribe(function(status){ rtOK = (status==='SUBSCRIBED'); });
+    }catch(e){}
+    var n=0;
+    setInterval(function(){ n++; if(!rtOK || n%6===0) refresh(); }, 1500);
+    refresh();
+  }
+
+  function refresh(){
+    if(polling) { pendingRefresh = true; return; }
+    polling = true;
+    sb.rpc('wpg_state').then(function(r){
+      polling=false;
+      if(r.error || !r.data) return;
+      onState(r.data);
+      if(pendingRefresh){ pendingRefresh=false; refresh(); }
+    }, function(){ polling=false; });
+  }
+  var pendingRefresh=false;
+
+  function onState(s){
+    offset = new Date(s.server_now).getTime() - Date.now();
+    if(s.phase==='lobby'){
+      var lk='lobby:'+s.level;
+      if(shown!==lk){ clearFlash(); stopTick(); qState=null; shown=lk; outLevel=null; enterLobby(s.level, lk); }
+      return;
+    }
+    if(s.phase==='question'){
+      var key='q'+s.q_index;
+      if(shown!==key){
+        shown=key; clearFlash(); stopTick();
+        if(outLevel===s.level){ showOut(s.level); return; }
+        loadQuestion(s, key);
+      } else if(qState){
+        // host may have closed the question early
+        qState.closesAt = new Date(s.closes_at).getTime();
+      }
+      return;
+    }
+    if(s.phase==='ended'){
+      if(shown!=='ended'){ shown='ended'; clearFlash(); stopTick(); showFinal(); }
+    }
+  }
+
+  function enterLobby(level, lk){
+    var R=ROUNDS[level]||ROUNDS.easy;
+    $('roundBanner').innerHTML=bannerHtml(level);
+    $('lobbyTitle').textContent = level==='easy' ? "You're in!" : "You're through!";
+    $('lobbySub').innerHTML = level==='easy' ? 'Waiting for the host to start Round 1.<br>Keep this screen open.' : 'Waiting for the host to start Round '+R.n+'.<br>Keep this screen open.';
+    show('sLobby');
+    sb.rpc('wpg_my_status',{p_player:player.id}).then(function(r){
+      if(shown!==lk) return;
+      if(r.data && r.data.eligible===false){ outLevel=level; showOut(level); }
+    }, function(){});
+  }
+
+  /* ---------- questions ---------- */
+  function loadQuestion(s, key){
+    sb.rpc('wpg_get_question',{p_player:player.id}).then(function(r){
+      if(shown!==key) return;                       // moved on already
+      if(r.error || !r.data){ shown=null; return; } // try again on next refresh
+      var q=r.data;
+      if(q.blocked){ outLevel=q.level; showOut(q.level); return; }
+      qState={ idx:q.idx, key:key, level:q.level, closesAt:new Date(q.closes_at).getTime(), opensAt:new Date(q.opens_at).getTime(),
+               options:q.options, locked:q.my_choice!==null && q.my_choice!==undefined, choice:q.my_choice, resultDone:false, total:s.total };
+      renderQuestion(q, s.total);
+      startTick();
+    });
+  }
+
+  function renderQuestion(q, total){
+    var RR=ROUNDS[q.level]||{n:'',pill:''}; $('qNum').innerHTML='Round '+RR.n+' &middot; Question '+(q.idx+1)+' of '+total+'<span class="lvpill">'+RR.pill+'</span>';
+    $('qText').textContent=q.question;
+    var box=$('qOpts'); box.innerHTML=''; box.classList.remove('locked');
+    var letters=['A','B','C','D','E','F'];
+    q.options.forEach(function(o,i){
+      var b=document.createElement('button'); b.type='button'; b.className='opt'; b.setAttribute('data-i',i);
+      b.innerHTML='<b>'+letters[i]+'</b><span>'+esc(o)+'</span>';
+      b.addEventListener('click', function(){ choose(i); });
+      box.appendChild(b);
+    });
+    $('lockNote').textContent='';
+    if(qState.locked) markLocked(qState.choice);
+    show('sQuestion');
+  }
+
+  function markLocked(i){
+    var box=$('qOpts'); box.classList.add('locked');
+    var btns=box.querySelectorAll('.opt');
+    for(var k=0;k<btns.length;k++){ btns[k].classList.toggle('sel', k===i); }
+    $('lockNote').textContent='Answer locked in ✓ (final)';
+  }
+
+  function choose(i){
+    if(!qState || qState.locked) return;
+    if(nowServer() > qState.closesAt + 2000){ $('lockNote').textContent='Too late!'; return; }
+    qState.locked=true; qState.choice=i; markLocked(i); vibrate(30);
+    var qi=qState.idx;
+    sb.rpc('wpg_answer',{p_player:player.id,p_q_idx:qi,p_choice:i}).then(function(r){
+      if(r.error || !r.data || !r.data.ok){
+        if(qState && qState.idx===qi){
+          if(r.data && r.data.reason==='late'){ $('lockNote').textContent='Too late - answer not counted'; }
+          else if(r.data && r.data.reason==='blocked'){ outLevel=qState.level||outLevel; showOut(qState.level||'easy'); }
+          else if(r.error){ $('lockNote').textContent='Connection problem - tap again'; qState.locked=false; $('qOpts').classList.remove('locked'); }
+        }
+      } else if(r.data.choice!==i && qState && qState.idx===qi){ markLocked(r.data.choice); }
+    }, function(){
+      if(qState && qState.idx===qi){ qState.locked=false; $('qOpts').classList.remove('locked'); $('lockNote').textContent='Connection problem - tap again'; }
+    });
+  }
+
+  function startTick(){
+    stopTick();
+    tickTimer=setInterval(tick,100); tick();
+  }
+  function stopTick(){ if(tickTimer){ clearInterval(tickTimer); tickTimer=null; } }
+
+  function tick(){
+    if(!qState) return;
+    var total=Math.max(1, qState.closesAt-qState.opensAt);
+    var left=qState.closesAt-nowServer();
+    $('qTime').textContent = Math.max(0, Math.ceil(left/1000));
+    $('qBar').style.transform='scaleX('+Math.max(0,Math.min(1,left/total))+')';
+    if(left<=0 && !qState.resultDone){
+      qState.resultDone=true; stopTick();
+      var ri=qState.idx; setTimeout(function(){ if(qState && qState.idx===ri) fetchResult(ri, 0); }, 2000); // 2s grace so in-flight answers still count
+    }
+  }
+
+  function fetchResult(idx, attempt){
+    sb.rpc('wpg_my_result',{p_player:player.id,p_q_idx:idx}).then(function(r){
+      if(!qState || qState.idx!==idx) return;
+      if(r.error || !r.data){
+        if(attempt<20) setTimeout(function(){ fetchResult(idx, attempt+1); }, 400);
+        return;
+      }
+      showResult(r.data);
+    }, function(){ if(attempt<20) setTimeout(function(){ fetchResult(idx, attempt+1); }, 600); });
+  }
+
+  function showResult(res){
+    var f=$('flash'), q=qState, last=(q.idx+1>=q.total), i, h='';
+    var right=res.correct_choice!==null?(q.options[res.correct_choice]||''):'';
+    var mine=(q.choice!==null&&q.choice!==undefined)?(q.options[q.choice]||''):'';
+    var ok=!!res.is_correct;
+    var title=ok?'Correct':(res.answered?'Wrong':"Time's up");
+    var lead=ok?('Nice one, '+esc(player.first)+'.'):(res.answered?'Not this time.':'No answer was submitted.');
+    var rows='';
+    if(ok){ rows='<div class="r"><span>Your answer</span><b>'+esc(right)+'</b></div>'; }
+    else{ if(res.answered) rows+='<div class="r"><span>Your answer</span><b>'+esc(mine)+'</b></div>'; rows+='<div class="r"><span>Correct answer</span><b>'+esc(right)+'</b></div>'; }
+    for(i=0;i<q.total;i++) h+='<i class="'+(i<=q.idx?'on':'')+'"></i>';
+    f.className='flash '+(ok?'good':'bad')+' on';
+    f.innerHTML='<div class="top"><div class="chip">Question '+(q.idx+1)+' of '+q.total+'</div><h2>'+title+'</h2><p>'+lead+'</p></div>'+
+      '<div class="sheet">'+rows+'<div class="segs">'+h+'</div><div class="next">'+(last?'That was the last question. Final result coming up.':'Next question coming up…')+'</div>'+PW+'</div>';
+    vibrate(ok?[700,100,700,100,700,100,1000]:[300,150,300,150,300]);
+    setTimeout(function(){
+      if(shown===qState.key){ clearFlash(); $('waitTitle').textContent= last?'That was the last question!':'Next question coming up'; $('waitSub').textContent= last?'Waiting for the final result…':'Get ready!'; show('sWait'); }
+    }, 4500);
+  }
+
+  function clearFlash(){ var f=$('flash'); f.className='flash'; f.innerHTML=''; }
+
+  /* ---------- end of quiz ---------- */
+  function showFinal(attempt){
+    attempt=attempt||0;
+    sb.rpc('wpg_final',{p_player:player.id}).then(function(r){
+      if(shown!=='ended') return;
+      if(r.error || !r.data){ if(attempt<20) setTimeout(function(){ showFinal(attempt+1); }, 500); return; }
+      var d=r.data, R=ROUNDS[d.level]||ROUNDS.easy, nxt=ROUNDS[d.level==='easy'?'medium':(d.level==='medium'?'hard':'')];
+      if(!d.eligible){ outLevel=d.level; showOut(d.level); return; }
+      if(d.winner){
+        var f=$('flash'); f.className='flash win on';
+        var head = d.is_final ? 'Winner' : "You're through!";
+        var chip = d.is_final ? 'Final result' : 'Round '+R.n+' complete';
+        var foot = d.is_final ? 'Show this screen to the BallHerTalk team.' : 'You are in Round '+(nxt?nxt.n:'')+': '+(nxt?nxt.title:'')+'. Keep this page open and wait for the host.';
+        f.innerHTML='<div class="top"><div class="chip">'+chip+'</div><h2>'+head+'</h2><p>'+esc(player.first)+' '+esc(player.last)+'</p></div>'+
+          '<div class="sheet"><div class="score"><b>'+d.score+'</b><span>out of '+d.total+' correct</span></div><div class="next">'+foot+'</div>'+PW+'</div>';
+        vibrate([800,120,800,120,800,120,1400]);
+        if(d.is_final){ var n=0; var v=setInterval(function(){ vibrate([600,100,600,100,600]); if(++n>6) clearInterval(v); }, 2000); }
+      } else {
+        $('finalTitle').textContent='Thanks for playing!';
+        $('finalSub').innerHTML = d.is_final
+          ? 'You got <b>'+d.score+' out of '+d.total+'</b> right. The decider was won by the highest score. See you at the next watch party!'
+          : 'You got <b>'+d.score+' out of '+d.total+'</b> right.<br>You needed '+d.pass_mark+' to go through to Round '+(nxt?nxt.n:'')+'. You are out of the next round, but see you at the next watch party!';
+        show('sFinal');
+      }
+    });
+  }
+
+  function confetti(){
+    var colors=['#f08fa8','#ffffff','#141414','#ffe27a'];
+    for(var i=0;i<70;i++){
+      var c=document.createElement('i'); c.className='confetti';
+      c.style.left=Math.random()*100+'vw'; c.style.background=colors[i%colors.length];
+      c.style.animationDuration=(2.5+Math.random()*3)+'s'; c.style.animationDelay=(Math.random()*1.5)+'s';
+      document.body.appendChild(c); setTimeout((function(el){ return function(){ el.remove(); }; })(c), 8000);
+    }
+  }
+
+  /* ---------- boot ---------- */
+  player = loadPlayer();
+  if(player){
+    // re-confirm the saved player (also recovers if the database was reset)
+    if(player.email){
+      sb.rpc('wpg_join',{p_email:player.email,p_first:player.first,p_surname:player.last}).then(function(r){
+        if(r.error || !r.data){ show('sLogin'); return; }
+        player.id=r.data.player_id; savePlayer(player); enterGame();
+      }, function(){ enterGame(); });
+    } else { show('sLogin'); }
   }
 })();
 </script>
