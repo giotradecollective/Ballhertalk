@@ -302,7 +302,7 @@
 
   function choose(i){
     if(!qState || qState.locked) return;
-    if(nowServer() > qState.closesAt + 800){ $('lockNote').textContent='Too late!'; return; }
+    if(nowServer() > qState.closesAt + 2000){ $('lockNote').textContent='Too late!'; return; }
     qState.locked=true; qState.choice=i; markLocked(i); vibrate(30);
     var qi=qState.idx;
     sb.rpc('wpg_answer',{p_player:player.id,p_q_idx:qi,p_choice:i}).then(function(r){
@@ -331,7 +331,7 @@
     $('qBar').style.transform='scaleX('+Math.max(0,Math.min(1,left/total))+')';
     if(left<=0 && !qState.resultDone){
       qState.resultDone=true; stopTick();
-      fetchResult(qState.idx, 0);
+      var ri=qState.idx; setTimeout(function(){ if(qState && qState.idx===ri) fetchResult(ri, 0); }, 2000); // 2s grace so in-flight answers still count
     }
   }
 
