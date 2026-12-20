@@ -99,6 +99,25 @@
   .flash .pw{text-align:center;margin-top:18px;font-size:.72rem;letter-spacing:.03em;color:var(--g300)}
   .flash .pw a{color:inherit;text-decoration:none}.flash .pw b{color:var(--navy);font-weight:700}
   .confetti{display:none}
+  /* intro animation + rules pop-up */
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .intro{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#ffe6ee 0%,#fff7fa 55%,#ffdde8 100%);cursor:pointer}
+  .intro.on{display:flex;animation:fadeIn .35s ease}
+  .intro .frame{width:min(92vw,470px);aspect-ratio:438/385;border-radius:22px;overflow:hidden;background:#fde8ef;box-shadow:0 18px 50px rgba(185,63,98,.28)}
+  .intro .frame img{width:100%;height:100%;display:block;object-fit:cover}
+  .intro .skip{margin-top:18px;font-size:.85rem;font-weight:600;letter-spacing:.05em;color:var(--pink-deep);opacity:.9}
+  .intro .powered{position:absolute;left:0;right:0;bottom:0}
+  .modal{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(10,22,40,.6)}
+  .modal.on{display:flex;animation:fadeIn .3s ease}
+  .modal .box{width:100%;max-width:440px;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overflow:auto;background:#fff;border-radius:16px;border-top:5px solid var(--pink);box-shadow:var(--sh-lg);padding:20px 20px 16px;text-align:left}
+  .modal h2{margin:0 0 2px;font-size:1.45rem}
+  .modal .lead{margin:0 0 12px;color:var(--g400);font-size:.92rem}
+  .modal ol{margin:0;padding-left:20px;color:var(--g500);font-size:.93rem;line-height:1.5}
+  .modal li{margin:0 0 8px}.modal li b{color:var(--navy)}
+  .modal .final{margin:12px 0 14px;padding:10px 12px;border-radius:8px;background:var(--navy);color:#fff;font-weight:600;font-size:.9rem;text-align:center}
+  .modal button.primary{width:100%}
+  .modal .pw{text-align:center;margin-top:12px;font-size:.72rem;letter-spacing:.03em;color:var(--g300)}
+  .modal .pw a{color:inherit;text-decoration:none}.modal .pw b{color:var(--navy);font-weight:700}
   @media (prefers-reduced-motion:reduce){.pulse{animation:none}}
 </style>
 </head>
@@ -126,16 +145,7 @@
   <div class="pulse"></div>
   <div class="rules" id="rules">
     <h2>Game rules</h2>
-    <ol>
-      <li>There are up to three rounds: <b>The Warm-Up</b> (Easy), <b>The Heat Is On</b> (Medium) and <b>The Decider</b> (Hard). The host starts each one.</li>
-      <li>Each question shows on your phone for <b>13 seconds</b>. Tap one answer before the timer runs out.</li>
-      <li>Your <b>first tap is your answer</b>. Once you tap, it is locked in.</li>
-      <li>A correct answer earns 1 point.</li>
-      <li>To go through a round you need <b>60% right</b>. Players who do not go through are <b>blocked from the next round</b>.</li>
-      <li>In the final round, The Decider, the highest score wins.</li>
-      <li>Keep this page open and your screen on. If you leave or lose connection, you can miss a question.</li>
-      <li>Play fair: no searching for answers and no help from others.</li>
-    </ol>
+    <ol id="rulesList"></ol>
     <p class="final">Answers are final. You cannot change an answer after you tap it.</p>
   </div>
   <button class="linkbtn" id="switchUser" type="button">Not you? Switch player</button>
@@ -173,6 +183,23 @@
 
 <footer class="powered"><a href="https://giotradegroup.co.za" target="_blank" rel="noopener">Powered by <b>GIOTRADE</b> <span>TECHNOLOGIES&reg;</span></a></footer>
 
+<div class="intro" id="intro" aria-label="Welcome to Ballhertalk Watchparty Games">
+  <div class="frame" id="introFrame"></div>
+  <div class="skip">Tap to skip</div>
+  <footer class="powered"><a href="https://giotradegroup.co.za" target="_blank" rel="noopener">Powered by <b>GIOTRADE</b> <span>TECHNOLOGIES&reg;</span></a></footer>
+</div>
+
+<div class="modal" id="rulesModal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="box">
+    <h2 id="mTitle">How to play</h2>
+    <p class="lead">Quick read before you join. Three rounds, one winner.</p>
+    <ol id="mRulesList"></ol>
+    <p class="final">Answers are final. You cannot change an answer after you tap it.</p>
+    <button class="primary" id="rulesOk" type="button">I'm ready, let's play</button>
+    <div class="pw"><a href="https://giotradegroup.co.za" target="_blank" rel="noopener">Powered by <b>GIOTRADE</b> TECHNOLOGIES&reg;</a></div>
+  </div>
+</div>
+
 <div class="flash" id="flash" role="alert" aria-live="assertive"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -201,6 +228,43 @@
     hard:{n:3,title:'The Decider',pill:'Hard',expect:'Six sharp questions. The highest score takes the win.'}
   };
   var outLevel=null;
+
+  /* ONE list of rules, shown in the pop-up and in the lobby. Update here if the game changes. */
+  var RULES=[
+    'There are <b>three rounds</b>, started one at a time by the host: <b>Round 1 The Warm-Up</b> (Easy, 10 questions), <b>Round 2 The Heat Is On</b> (Medium, 12 questions) and <b>Round 3 The Decider</b> (Hard, 6 questions).',
+    'Each question appears on every phone at the same time. You have <b>13 seconds</b> to tap one answer. No tap means no point.',
+    'Your <b>first tap is your answer</b> and it is final. You cannot change it.',
+    'Every correct answer is <b>1 point</b>. When the timer ends your screen flashes <b>green for correct</b> or <b>red for wrong</b> and shows the right answer. Your phone may vibrate too.',
+    'To go through Rounds 1 and 2 you need <b>60% right</b>: 6 out of 10 in Round 1 and 8 out of 12 in Round 2. If you miss the mark you are <b>blocked from the next round</b>, but you can keep following on the big screen.',
+    'In <b>Round 3 the highest score wins</b>. If players tie on the top score, they share the win. Winners get a green WINNER screen: show it to the BallHerTalk team.',
+    '<b>Join before Round 1 starts.</b> You can only play a round if you qualified through the ones before it, so late joiners cannot jump into Round 2 or 3.',
+    'Keep this page open and your screen on. If you leave or lose connection you can miss a question, and a missed question counts as wrong.',
+    'Play fair: no searching for answers and no help from others.'
+  ];
+  function fillRules(){ var h=''; RULES.forEach(function(r){ h+='<li>'+r+'</li>'; }); $('rulesList').innerHTML=h; $('mRulesList').innerHTML=h; }
+  fillRules();
+
+  /* ---------- welcome animation, then rules pop-up ---------- */
+  function openRules(){ $('rulesModal').classList.add('on'); $('rulesModal').querySelector('.box').scrollTop=0; }
+  $('rulesOk').addEventListener('click', function(){ $('rulesModal').classList.remove('on'); });
+  function runIntro(){
+    var seen=false; try{ seen=sessionStorage.getItem('bht_intro')==='1'; }catch(e){}
+    if(seen) return;                                   // already seen in this visit (e.g. page refresh)
+    try{ sessionStorage.setItem('bht_intro','1'); }catch(e){}
+    var box=$('intro'), frame=$('introFrame'), timers=[], finished=false;
+    function done(){ if(finished) return; finished=true; timers.forEach(clearTimeout); box.classList.remove('on'); openRules(); }
+    var img=new Image(); img.alt='Welcome to Ballhertalk Watchparty Games';
+    img.onload=function(){
+      if(finished) return;
+      frame.innerHTML=''; frame.appendChild(img); box.classList.add('on');
+      timers.push(setTimeout(function(){ img.src='intro-end.jpg?v=1'; }, 3200));   // hold the last frame after one play
+      timers.push(setTimeout(done, 4900));
+    };
+    img.onerror=done;                                  // animation missing: go straight to the rules
+    timers.push(setTimeout(function(){ if(!box.classList.contains('on')) done(); }, 6000)); // very slow connection: do not wait
+    img.src='intro.gif?v=1';
+    box.addEventListener('click', done);
+  }
   function bannerHtml(level){
     var R=ROUNDS[level]; if(!R) return '';
     return '<div class="rn">Round '+R.n+'</div><div class="rt">'+esc(R.title)+'<span class="lvpill">'+R.pill+'</span></div><p class="rx">'+esc(R.expect)+'</p>';
@@ -490,8 +554,8 @@
         if(r.error || !r.data){ show('sLogin'); return; }
         player.id=r.data.player_id; savePlayer(player); enterGame();
       }, function(){ enterGame(); });
-    } else { show('sLogin'); }
-  }
+    } else { show('sLogin'); runIntro(); }
+  } else { runIntro(); }
 })();
 </script>
 </body>
