@@ -39,6 +39,16 @@
   button.primary:disabled{opacity:.55}
   .err{color:var(--red);min-height:1.3em;font-size:.92rem;margin:0}
   .pill{display:inline-block;background:#fff;border:1px solid var(--g200);border-radius:999px;padding:6px 16px;font-size:.9rem;font-weight:600;color:var(--navy);margin-bottom:12px;box-shadow:var(--sh-sm)}
+  .lvpill{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--navy);color:var(--navy);border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:middle;background:#fff}
+  .rbanner{width:100%;max-width:380px;text-align:center;margin:0 0 14px}
+  .rbanner .rn{font-size:.78rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--pink-deep)}
+  .rbanner .rt{font-family:var(--font-display);font-size:1.55rem;font-weight:700;color:var(--navy);line-height:1.2;margin:4px 0 2px}
+  .rbanner .rx{color:var(--g400);font-size:.92rem;margin:6px 0 0}
+  .rules{width:100%;max-width:380px;text-align:left;background:#fff;border:1px solid var(--g100);border-radius:12px;padding:18px 20px;margin:6px 0 0;box-shadow:var(--sh-md)}
+  .rules h2{margin:0 0 10px;font-size:1.15rem}
+  .rules ol{margin:0;padding-left:20px;color:var(--g500);font-size:.95rem;line-height:1.5}
+  .rules li{margin:0 0 7px}.rules li b{color:var(--navy)}
+  .rules .final{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--navy);color:#fff;font-weight:600;font-size:.92rem;text-align:center}
   .pulse{width:16px;height:16px;border-radius:50%;background:var(--pink);margin:22px auto 0;animation:ripple 1.6s ease-out infinite}
   @keyframes ripple{0%{box-shadow:0 0 0 0 rgba(240,168,188,.8)}100%{box-shadow:0 0 0 28px rgba(240,168,188,0)}}
   .linkbtn{background:none;border:0;color:var(--g400);text-decoration:underline;text-underline-offset:3px;font:inherit;margin-top:22px;cursor:pointer}
@@ -112,7 +122,22 @@
   <span class="pill" id="whoami"></span>
   <h1 id="lobbyTitle">You're in!</h1>
   <p class="sub" id="lobbySub">Waiting for the host to start the quiz.<br>Keep this screen open.</p>
+  <div class="rbanner" id="roundBanner"></div>
   <div class="pulse"></div>
+  <div class="rules" id="rules">
+    <h2>Game rules</h2>
+    <ol>
+      <li>There are up to three rounds: <b>The Warm-Up</b> (Easy), <b>The Heat Is On</b> (Medium) and <b>The Decider</b> (Hard). The host starts each one.</li>
+      <li>Each question shows on your phone for <b>15 seconds</b>. Tap one answer before the timer runs out.</li>
+      <li>Your <b>first tap is your answer</b>. Once you tap, it is locked in.</li>
+      <li>A correct answer earns 1 point.</li>
+      <li>To go through a round you need <b>60% right</b>. Players who do not go through are <b>blocked from the next round</b>.</li>
+      <li>In the final round, The Decider, the highest score wins.</li>
+      <li>Keep this page open and your screen on. If you leave or lose connection, you can miss a question.</li>
+      <li>Play fair: no searching for answers and no help from others.</li>
+    </ol>
+    <p class="final">Answers are final. You cannot change an answer after you tap it.</p>
+  </div>
   <button class="linkbtn" id="switchUser" type="button">Not you? Switch player</button>
 </section>
 
@@ -125,6 +150,13 @@
   <p class="qtext" id="qText"></p>
   <div class="opts" id="qOpts"></div>
   <p class="locknote" id="lockNote" aria-live="polite"></p>
+</section>
+
+<section class="screen" id="sOut">
+  <img class="logo" src="logo.png?v=2" alt="BallHerTalk">
+  <h1 id="outTitle">Thanks for playing!</h1>
+  <div class="rbanner" id="outBanner"></div>
+  <p class="sub" id="outSub"></p>
 </section>
 
 <section class="screen" id="sWait">
@@ -163,8 +195,25 @@
   var polling = false;
   var wakeLock = null;
 
+  var ROUNDS={
+    easy:{n:1,title:'The Warm-Up',pill:'Easy',expect:'A friendly mix of Bafana, PSL and Pirates questions, with two history questions at the end.'},
+    medium:{n:2,title:'The Heat Is On',pill:'Medium',expect:'Tougher questions on trophies, coaches and Pirates in Africa, with two history questions at the end.'},
+    hard:{n:3,title:'The Decider',pill:'Hard',expect:'Six sharp questions. The highest score takes the win.'}
+  };
+  var outLevel=null;
+  function bannerHtml(level){
+    var R=ROUNDS[level]; if(!R) return '';
+    return '<div class="rn">Round '+R.n+'</div><div class="rt">'+esc(R.title)+'<span class="lvpill">'+R.pill+'</span></div><p class="rx">'+esc(R.expect)+'</p>';
+  }
+  function showOut(level){
+    var R=ROUNDS[level]||ROUNDS.easy;
+    $('outTitle').textContent='Thanks for playing!';
+    $('outBanner').innerHTML=bannerHtml(level);
+    $('outSub').innerHTML='This round is only open to players who won the round before. You are not in this one, but you can follow the action on the big screen. See you at the next watch party!';
+    clearFlash(); stopTick(); show('sOut');
+  }
   function show(id){
-    ['sLogin','sLobby','sQuestion','sWait','sFinal'].forEach(function(s){ $(s).classList.toggle('on', s===id); });
+    ['sLogin','sLobby','sQuestion','sWait','sFinal','sOut'].forEach(function(s){ $(s).classList.toggle('on', s===id); });
   }
   function nowServer(){ return Date.now() + offset; }
   var hapLabel=null;
@@ -212,7 +261,7 @@
   function enterGame(){
     $('whoami').textContent = player.first + ' ' + player.last;
     show('sLobby');
-    shown = 'lobby';
+    shown = null;
     try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){ wakeLock=w; }, function(){}); }catch(e){}
     document.addEventListener('visibilitychange', function(){
       if(document.visibilityState==='visible'){
@@ -245,13 +294,15 @@
   function onState(s){
     offset = new Date(s.server_now).getTime() - Date.now();
     if(s.phase==='lobby'){
-      if(shown!=='lobby'){ clearFlash(); stopTick(); qState=null; show('sLobby'); shown='lobby'; }
+      var lk='lobby:'+s.level;
+      if(shown!==lk){ clearFlash(); stopTick(); qState=null; shown=lk; outLevel=null; enterLobby(s.level, lk); }
       return;
     }
     if(s.phase==='question'){
       var key='q'+s.q_index;
       if(shown!==key){
         shown=key; clearFlash(); stopTick();
+        if(outLevel===s.level){ showOut(s.level); return; }
         loadQuestion(s, key);
       } else if(qState){
         // host may have closed the question early
@@ -264,13 +315,26 @@
     }
   }
 
+  function enterLobby(level, lk){
+    var R=ROUNDS[level]||ROUNDS.easy;
+    $('roundBanner').innerHTML=bannerHtml(level);
+    $('lobbyTitle').textContent = level==='easy' ? "You're in!" : "You're through!";
+    $('lobbySub').innerHTML = level==='easy' ? 'Waiting for the host to start Round 1.<br>Keep this screen open.' : 'Waiting for the host to start Round '+R.n+'.<br>Keep this screen open.';
+    show('sLobby');
+    sb.rpc('wpg_my_status',{p_player:player.id}).then(function(r){
+      if(shown!==lk) return;
+      if(r.data && r.data.eligible===false){ outLevel=level; showOut(level); }
+    }, function(){});
+  }
+
   /* ---------- questions ---------- */
   function loadQuestion(s, key){
     sb.rpc('wpg_get_question',{p_player:player.id}).then(function(r){
       if(shown!==key) return;                       // moved on already
       if(r.error || !r.data){ shown=null; return; } // try again on next refresh
       var q=r.data;
-      qState={ idx:q.idx, key:key, closesAt:new Date(q.closes_at).getTime(), opensAt:new Date(q.opens_at).getTime(),
+      if(q.blocked){ outLevel=q.level; showOut(q.level); return; }
+      qState={ idx:q.idx, key:key, level:q.level, closesAt:new Date(q.closes_at).getTime(), opensAt:new Date(q.opens_at).getTime(),
                options:q.options, locked:q.my_choice!==null && q.my_choice!==undefined, choice:q.my_choice, resultDone:false, total:s.total };
       renderQuestion(q, s.total);
       startTick();
@@ -278,7 +342,7 @@
   }
 
   function renderQuestion(q, total){
-    $('qNum').textContent='Question '+(q.idx+1)+' of '+total;
+    var RR=ROUNDS[q.level]||{n:'',pill:''}; $('qNum').innerHTML='Round '+RR.n+' &middot; Question '+(q.idx+1)+' of '+total+'<span class="lvpill">'+RR.pill+'</span>';
     $('qText').textContent=q.question;
     var box=$('qOpts'); box.innerHTML=''; box.classList.remove('locked');
     var letters=['A','B','C','D','E','F'];
@@ -297,7 +361,7 @@
     var box=$('qOpts'); box.classList.add('locked');
     var btns=box.querySelectorAll('.opt');
     for(var k=0;k<btns.length;k++){ btns[k].classList.toggle('sel', k===i); }
-    $('lockNote').textContent='Answer locked in ✓';
+    $('lockNote').textContent='Answer locked in ✓ (final)';
   }
 
   function choose(i){
@@ -309,6 +373,7 @@
       if(r.error || !r.data || !r.data.ok){
         if(qState && qState.idx===qi){
           if(r.data && r.data.reason==='late'){ $('lockNote').textContent='Too late - answer not counted'; }
+          else if(r.data && r.data.reason==='blocked'){ outLevel=qState.level||outLevel; showOut(qState.level||'easy'); }
           else if(r.error){ $('lockNote').textContent='Connection problem - tap again'; qState.locked=false; $('qOpts').classList.remove('locked'); }
         }
       } else if(r.data.choice!==i && qState && qState.idx===qi){ markLocked(r.data.choice); }
@@ -374,16 +439,22 @@
     sb.rpc('wpg_final',{p_player:player.id}).then(function(r){
       if(shown!=='ended') return;
       if(r.error || !r.data){ if(attempt<20) setTimeout(function(){ showFinal(attempt+1); }, 500); return; }
-      var d=r.data;
+      var d=r.data, R=ROUNDS[d.level]||ROUNDS.easy, nxt=ROUNDS[d.level==='easy'?'medium':(d.level==='medium'?'hard':'')];
+      if(!d.eligible){ outLevel=d.level; showOut(d.level); return; }
       if(d.winner){
         var f=$('flash'); f.className='flash win on';
-        f.innerHTML='<div class="top"><div class="chip">Final result</div><h2>Winner</h2><p>'+esc(player.first)+' '+esc(player.last)+'</p></div>'+
-          '<div class="sheet"><div class="score"><b>'+d.score+'</b><span>out of '+d.total+' correct</span></div><div class="next">Show this screen to the BallHerTalk team.</div>'+PW+'</div>';
+        var head = d.is_final ? 'Winner' : "You're through!";
+        var chip = d.is_final ? 'Final result' : 'Round '+R.n+' complete';
+        var foot = d.is_final ? 'Show this screen to the BallHerTalk team.' : 'You are in Round '+(nxt?nxt.n:'')+': '+(nxt?nxt.title:'')+'. Keep this page open and wait for the host.';
+        f.innerHTML='<div class="top"><div class="chip">'+chip+'</div><h2>'+head+'</h2><p>'+esc(player.first)+' '+esc(player.last)+'</p></div>'+
+          '<div class="sheet"><div class="score"><b>'+d.score+'</b><span>out of '+d.total+' correct</span></div><div class="next">'+foot+'</div>'+PW+'</div>';
         vibrate([800,120,800,120,800,120,1400]);
-        var n=0; var v=setInterval(function(){ vibrate([600,100,600,100,600]); if(++n>6) clearInterval(v); }, 2000);
+        if(d.is_final){ var n=0; var v=setInterval(function(){ vibrate([600,100,600,100,600]); if(++n>6) clearInterval(v); }, 2000); }
       } else {
         $('finalTitle').textContent='Thanks for playing!';
-        $('finalSub').innerHTML='You got <b>'+d.score+' out of '+d.total+'</b> right.<br>You needed '+Math.ceil(d.total*0.8)+' to win. See you at the next watch party!';
+        $('finalSub').innerHTML = d.is_final
+          ? 'You got <b>'+d.score+' out of '+d.total+'</b> right. The decider was won by the highest score. See you at the next watch party!'
+          : 'You got <b>'+d.score+' out of '+d.total+'</b> right.<br>You needed '+d.pass_mark+' to go through to Round '+(nxt?nxt.n:'')+'. You are out of the next round, but see you at the next watch party!';
         show('sFinal');
       }
     });
