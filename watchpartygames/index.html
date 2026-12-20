@@ -257,8 +257,8 @@
     img.onload=function(){
       if(finished) return;
       frame.innerHTML=''; frame.appendChild(img); box.classList.add('on');
-      timers.push(setTimeout(function(){ img.src='intro-end.jpg?v=1'; }, 3200));   // hold the last frame after one play
-      timers.push(setTimeout(done, 4900));
+      timers.push(setTimeout(function(){ img.src='intro-end.jpg?v=1'; }, 7400));   // GIF plays once (about 7s), then the welcome frame stays up
+      timers.push(setTimeout(done, 9300));
     };
     img.onerror=done;                                  // animation missing: go straight to the rules
     timers.push(setTimeout(function(){ if(!box.classList.contains('on')) done(); }, 6000)); // very slow connection: do not wait
