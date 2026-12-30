@@ -1202,12 +1202,12 @@ section[id]{scroll-margin-top:0 !important;}
       <h1>Where football<span class="line2">meets <span class="script">girl talk</span></span></h1>
       <p class="hero-sub">The podcast for women who live for the ninety minutes and everything that happens after the final whistle. Match reactions, transfer gossip, and the conversations the boys' club never has.</p>
       <div class="hero-cta-row">
-        <a class="player-pill" href="https://youtu.be/yeZmJL6ajL8?si=IhfLXaFwSQpdi4NA" target="_blank" rel="noopener" aria-label="Play BallHerTalk Episode 2 on YouTube">
+        <a class="player-pill" href="https://youtu.be/bL1qyEPc0_s?si=AkuvjBk0f0LnKA9M" target="_blank" rel="noopener" aria-label="Play BallHerTalk Episode 3 on YouTube">
           <span class="play-dot" aria-hidden="true">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><polygon points="2,1 13,7 2,13"/></svg>
           </span>
           <span class="waveform" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span>
-          <span class="player-label">Latest: "BallHerTalk Episode 2"</span>
+          <span class="player-label">Latest: "BallHerTalk Episode 3"</span>
         </a>
       </div>
     </div>
@@ -1379,15 +1379,15 @@ section[id]{scroll-margin-top:0 !important;}
 // ---- Placeholder content (swap these arrays out for real data / API results later) ----
 
 const episodes = [
+  {tag:"Episode 3", title:"BALLHERTALK EPISODE 3", url:"https://youtu.be/bL1qyEPc0_s?si=AkuvjBk0f0LnKA9M", thumb:"assets/images/episode-3-thumb.jpg"},
   {tag:"Episode 2", title:"BALLHERTALK EPISODE 2", dur:"55 min", url:"https://youtu.be/yeZmJL6ajL8?si=IhfLXaFwSQpdi4NA", desc:"Football news, CAF Champions League & Confederation Cup, Betway Premiership Matchday 9, the Carling Knockout Cup, and Sell/Bench/Start", thumb:"assets/images/episode-2-thumb.jpg"},
   {tag:"Episode 1", title:"BALLHERTALK EPISODE 1", dur:"48 min", url:"https://youtu.be/t0pvk4NV8kc?si=mabbZKN9xW9OlUv2", desc:"Breakdown of the first quarter of the season, Refereeing in the PSL, Coaches getting the boot, Season Predictions, CAF Champions League", thumb:"assets/images/episode-1-thumb.jpg"},
-  {tag:"Episode 3", title:"Why Women's Football Twitter Is Undefeated", dur:"39 min"},
   {tag:"Episode 4", title:"Rating Every Kit Launch This Season", dur:"33 min"},
   {tag:"Episode 5", title:"A Sunday League Captain Tells All", dur:"61 min"},
 ];
 
 const events = [
-  {tag:"", title:"Colombe vs Orlando Pirates FC Watch Party", loc:"Protea Hotel Midrand (Watch Party Area)<br>14th Street, Noordwyk Ext 20, Midrand, 1685, South Africa", month:"DEC", day:"20", year:"2026", time:"18:00", price:"General Admission", ticketed:true},
+  {tag:"", title:"Colombe vs Orlando Pirates FC Watch Party", loc:"Protea Hotel Midrand (Watch Party Area)<br>14th Street, Noordwyk Ext 20, Midrand, 1685, South Africa", month:"DEC", day:"20", year:"2026", time:"18:00", price:"General Admission", past:true},
   {tag:"", title:"Simba SC vs Orlando Pirates FC Watch Party", loc:"Protea Hotel Midrand (Watch Party Area)<br>14th Street, Noordwyk Ext 20, Midrand, 1685, South Africa", month:"NOV", day:"29", year:"2026", time:"15:00", price:"General Admission", past:true},
   {tag:"Watch Party", title:"Derby Day Watch Party & Trivia Night", loc:"Field & Co Sports Bar", month:"OCT", day:"04", time:"3:00 PM", price:"R50 door"},
   {tag:"Meetup", title:"BallHerTalk x Local Women's League Meetup", loc:"City Sports Complex", month:"OCT", day:"22", time:"11:00 AM", price:"Free entry"},
@@ -1462,8 +1462,8 @@ const MONTHS={JAN:'January',FEB:'February',MAR:'March',APR:'April',MAY:'May',JUN
 const eventsTrack = document.getElementById('eventsTrack');
 events.forEach((ev,i)=>{
   eventsTrack.appendChild(el(`
-    <article class="ticket${i>0?(ev.past?' ticket-past':' ticket-soon'):''}">
-      ${i>0?`<span class="soon-ticket">${ev.past?'Past event':'Coming soon'}</span>`:''}
+    <article class="ticket${ev.past?' ticket-past':(i>0?' ticket-soon':'')}">
+      ${(ev.past||i>0)?`<span class="soon-ticket">${ev.past?'Past event':'Coming soon'}</span>`:''}
       <div class="ticket-main">
         ${ev.tag?`<span class="ticket-tag">${ev.tag}</span>`:''}
         <h3>${ev.title}</h3>
